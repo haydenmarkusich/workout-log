@@ -1,0 +1,49 @@
+# Workout log
+
+A phone-first strength training tracker that I use at the gym. It walks through a session one exercise at a time, suggests when to go up in weight, flags new personal records as sets are logged, and runs my abs routine on an interval timer.
+
+I built it with [Claude Code](https://claude.com/claude-code) to get hands-on with AI-assisted development. I made the product decisions, tested it in real workouts, and iterated on feedback from friends and family.
+
+## Features
+
+**Logging**
+- One exercise per screen, with large plus and minus buttons for weight and reps, so it can be used mid-set
+- Training days load in one tap (Chest & Bicep, Back & Tricep, Legs & Shoulders by default) and are fully editable in the app: rename, add or delete days, add, reorder or remove exercises
+- Two set styles: 2 sets to failure (default) or 3 sets × 10 reps
+- Weights fill in from last time, and "last time" results are shown on every exercise
+- Automatic workout timer, plus a field for calories from a smartwatch
+
+**Getting stronger**
+- Progressive overload: when you hit your rep goal at a weight, the next session suggests and pre-fills a heavier weight
+- Live personal records: logging a set that beats your heaviest weight, best reps at a weight, or best estimated max shows "New best!" immediately
+- PRs tab with heaviest set, estimated one-rep max, and tested one-rep maxes you can enter by hand
+- Progress charts per exercise for weight, reps, estimated max or volume, and an overview of how much every lift has changed
+
+**Abs interval timer**
+- 8 named exercises, 30 seconds each, a 3-second "get in position" buffer, and a break after every two
+- Break length of 10 to 30 seconds, and a choice to keep going or pause after each break
+- Beeps for the last three seconds and at every change; finishing marks abs as done for that workout
+
+**Everything else**
+- History with search, muscle-group filters, edit, repeat and delete with undo
+- Suggests which day is up next based on the last workout
+- lb or kg, converted correctly across workouts logged in either
+- Eight color schemes and three layouts (classic, compact, and a large-button gym mode)
+
+## How it's built
+
+- **One self-contained file.** `index.html` holds the HTML, CSS and plain JavaScript. There is no framework, build step or dependency apart from Google Fonts.
+- **Storage.** It runs as a Claude artifact and saves each person's workouts, training days and maxes privately to their account through the artifact runtime's database. Opened anywhere else, it falls back to saving in the browser.
+- **Nothing lost mid-workout.** The workout in progress is saved on every change, so a reload or a locked phone doesn't lose sets.
+- **Accurate timers.** The abs timer counts down from timestamps rather than ticking a counter, so it stays correct when the phone sleeps.
+- **Estimated one-rep max** uses the Epley formula: weight × (1 + reps / 30).
+
+## Try it locally
+
+Download `index.html` and open it in a browser. Outside Claude it saves to that browser only.
+
+## What's next
+
+- A native iPhone app that reads workout time and calories from Apple Watch through HealthKit
+- A rest timer between sets
+- Export and backup of workout history
