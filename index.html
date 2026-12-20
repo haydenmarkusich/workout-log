@@ -14,7 +14,7 @@
 <meta name="claude:search" content="A phone workout tracker that walks through a session one exercise at a time with large plus and minus buttons for weight and reps. Editable training days load in one tap, it suggests when to go up in weight and flags new bests as sets are logged, and an interval timer runs the abs routine. History, progress charts and a personal records tab with tested one-rep maxes sit in bottom tabs, with dark-blue looks and three layouts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&family=Inter:wght@400;500;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<script>try{const r=document.documentElement,k=JSON.parse(localStorage.getItem("wl.skin")),l=JSON.parse(localStorage.getItem("wl.layout"));if(k)r.dataset.skin=k;if(l)r.dataset.layout=l}catch{}</script>
+<script>document.documentElement.dataset.skin="abyss";try{const r=document.documentElement,k=JSON.parse(localStorage.getItem("wl.skin")),l=JSON.parse(localStorage.getItem("wl.layout"));if(k)r.dataset.skin=k;if(l)r.dataset.layout=l}catch{}</script>
 <style>
 :root,:root[data-theme]{color-scheme:dark;--bg:#0d1117;--ink:#eef2f8;--mute:#98a2b3;--line:#262d3a;--soft:#171d28;--acc:#3b82f6;--band:#1747c9;--blue:#8ab4ff;--err:#ff6b6b;--card:var(--soft);--shadow:none;--r:18px;--onacc:#fff;--hbg:var(--band);--hink:#fff;--navbg:var(--soft);--fh:"Barlow Condensed",Barlow,sans-serif;--fb:Barlow,system-ui,sans-serif}
 :root[data-skin=apple]{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#8e8e93;--line:#2c2c2e;--soft:#1c1c1e;--card:#1c1c1e;--acc:#0a84ff;--blue:#64a8ff;--band:#0a84ff;--hbg:#000;--hline:#2c2c2e;--navbg:#121214;--r:22px;--fh:-apple-system,"SF Pro Display",system-ui,sans-serif;--fb:-apple-system,"SF Pro Text",system-ui,sans-serif}
@@ -471,13 +471,15 @@ const TPL=[
 ];
 
 const DEF_ABS=['In and out crunch','Leg flutters','Starfish crunch','Russian twist','Bicycle crunch','Toe taps','Hip dips','Plank'];
-const DEF_PLAN=()=>({days:TPL.map(t=>({n:t.n,ex:t.ex.map(x=>x[0])})),abs:[...DEF_ABS],goal:12});
+const DEF_PLAN=()=>({days:TPL.map(t=>({n:t.n,ex:t.ex.map(x=>x[0])})),abs:[...DEF_ABS],goal:12,prefs:{}});
+const PREF_OK={skin:v=>typeof v==='string'&&v.length<20,layout:v=>typeof v==='string'&&v.length<20,unit:v=>v==='lb'||v==='kg',style:v=>v==='failure'||v==='plan',absRest:v=>[10,15,20,30].includes(v),absAfter:v=>v==='auto'||v==='pause'};
 function normPlan(d){
   if(!d||!Array.isArray(d.days))return null;
   const ok=n=>typeof n==='string'&&n.trim();
   const days=d.days.filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,ex:(Array.isArray(x.ex)?x.ex:[]).filter(ok)}));
   const abs=Array.isArray(d.abs)?d.abs.filter(ok):[];
-  return{days,abs:abs.length?abs:[...DEF_ABS],goal:[8,10,12,15].includes(d.goal)?d.goal:12};
+  const pr=d.prefs&&typeof d.prefs==='object'?d.prefs:{},prefs={};for(const k in PREF_OK)if(PREF_OK[k](pr[k]))prefs[k]=pr[k];
+  return{days,abs:abs.length?abs:[...DEF_ABS],goal:[8,10,12,15].includes(d.goal)?d.goal:12,prefs};
 }
 let plan=normPlan(ls('plan'))||DEF_PLAN(),planStore=null,maxStore=null,maxes=[],planT=0;
 const BIG=['Bench press','Squat','Deadlift','Overhead press'];
@@ -575,7 +577,7 @@ function nextDay(){
   return workouts.length?-1:0;
 }
 function renderStyle(){$('#style').innerHTML=[['failure','2 sets to failure'],['plan','3 sets × 10 reps']].map(([k,l])=>`<button data-st="${k}" aria-pressed="${k===style}">${l}</button>`).join('')}
-$('#style').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;style=b.dataset.st;ls('style',style);renderStart();if(draft.exercises.length)toast('Applies next time you pick a day')});
+$('#style').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;style=b.dataset.st;setPref('style',style);renderStart();if(draft.exercises.length)toast('Applies next time you pick a day')});
 function renderStart(){
   renderStyle();
   const inProg=draft.exercises.length>0,logged=draft.exercises.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
@@ -808,10 +810,20 @@ function renderAbs(){
 $('#astart').addEventListener('click',()=>{if(AT.done){absReset();show(absFrom);return}AT.running?absPause():absStart()});
 $('#askip').addEventListener('click',()=>{if(!AT.started||AT.done)return;absNext(true);if(AT.running&&!AT.done){clearInterval(AT.iv);AT.iv=setInterval(absTick,200)}renderAbs()});
 $('#areset').addEventListener('click',()=>{absReset();renderAbs()});
-$('#arest').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;absRest=+b.dataset.r;ls('absRest',absRest);absReset();renderAbs()});
-$('#aauto').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;absAfter=b.dataset.a;ls('absAfter',absAfter);renderAbs()});
+$('#arest').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;absRest=+b.dataset.r;setPref('absRest',absRest);absReset();renderAbs()});
+$('#aauto').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;absAfter=b.dataset.a;setPref('absAfter',absAfter);renderAbs()});
 $('#amark').addEventListener('click',()=>{draft.abs=!draft.abs;keep();renderAbs()});
 $('#aback').addEventListener('click',()=>{absPause();show(absFrom)});
+
+/* ---------- synced settings ---------- */
+function setPref(k,v){ls(k,v);plan.prefs={...(plan.prefs||{}),[k]:v};savePlan()}
+function applyPrefs(){
+  const p=plan.prefs||{},g=k=>p[k]!=null?p[k]:ls(k);
+  setAttr('skin',g('skin')||'abyss');setAttr('layout',g('layout')||'');
+  unit=g('unit')==='kg'?'kg':'lb';style=g('style')==='plan'?'plan':'failure';
+  absRest=[10,15,20,30].includes(+g('absRest'))?+g('absRest'):15;absAfter=g('absAfter')==='pause'?'pause':'auto';
+  for(const k in p)ls(k,p[k]);
+}
 
 /* ---------- plan editor ---------- */
 function savePlan(){
@@ -850,7 +862,7 @@ $('#pdays').addEventListener('change',e=>{if(e.target.dataset.f!=='dn')return;co
 for(const id of ['#pdays','#pabs'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[list]')){e.preventDefault();const btn=e.target.closest('.cust').querySelector('button');btn.focus();btn.click()}});
 $('#padd').addEventListener('click',()=>{plan.days.push({n:'New day',ex:[]});renderPlan();savePlan();const inp=document.getElementById('pdn-'+(plan.days.length-1));inp?.focus();inp?.select()});
 $('#pgoal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;plan.goal=+b.dataset.g;renderPlan();savePlan()});
-$('#preset').addEventListener('click',()=>{const old=JSON.parse(JSON.stringify(plan));plan=DEF_PLAN();renderPlan();savePlan();toast('Reset to the original setup',()=>{plan=old;renderPlan();savePlan()})});
+$('#preset').addEventListener('click',()=>{const old=JSON.parse(JSON.stringify(plan));plan={...DEF_PLAN(),prefs:old.prefs||{}};renderPlan();savePlan();toast('Reset to the original setup',()=>{plan=old;renderPlan();savePlan()})});
 $('#pdone').addEventListener('click',()=>show('start'));
 $('#editp').addEventListener('click',()=>{$('#psave').textContent='';show('plan')});
 
@@ -1050,7 +1062,7 @@ function renderAll(){renderHead();renderNames();renderList();if(view==='progress
 
 $('.unit').addEventListener('click',e=>{
   const u=e.target.closest('button')?.dataset.u;if(!u||u===unit)return;
-  unit=u;ls('unit',u);
+  unit=u;setPref('unit',u);
   if(!draft.id&&draft.unit!==u){
     const f=u==='kg'?1/2.20462:2.20462;
     for(const x of draft.exercises)for(const s of x.sets)if(!s.done&&num(s.weight)!=null)s.weight=String(r1(num(s.weight)*f));
@@ -1062,17 +1074,17 @@ $('.unit').addEventListener('click',e=>{
 $('#tu').addEventListener('click',()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;f?.()});
 
 /* ---------- looks ---------- */
-const SKINS=[['','Midnight','Current',['#0d1117','#1747c9','#3b82f6']],['navy','Navy','Inter font',['#0a1628','#0f2a5c','#4f8cff']],['abyss','Abyss','Near-black, sky blue',['#020617','#0b1224','#38bdf8']],['royal','Royal','Rich royal blue',['#0b1437','#1b2a7a','#5b7cfa']],['steel','Steel','Muted blue-grey',['#0e1621','#152131','#5b9bd5']],['ocean','Ocean','Teal and cyan',['#04202b','#0a3140','#22d3ee']],['apple','iPhone dark','iOS style',['#000','#1c1c1e','#0a84ff']],['light','Light','White cards',['#fff','#f1f5f9','#2563eb']]];
-const LAYS=[['','Classic','The current layout: tabs at the bottom, weight above reps'],['compact','Compact','Tabs at the top, weight and reps side by side, sets as small pills, so more fits on one screen'],['gym','Gym mode','Huge numbers and buttons for sweaty thumbs, with Prev and Next pinned to the bottom']];
+const SKINS=[['midnight','Midnight','The original',['#0d1117','#1747c9','#3b82f6']],['navy','Navy','Inter font',['#0a1628','#0f2a5c','#4f8cff']],['abyss','Abyss','Near-black, sky blue',['#020617','#0b1224','#38bdf8']],['royal','Royal','Rich royal blue',['#0b1437','#1b2a7a','#5b7cfa']],['steel','Steel','Muted blue-grey',['#0e1621','#152131','#5b9bd5']],['ocean','Ocean','Teal and cyan',['#04202b','#0a3140','#22d3ee']],['apple','iPhone dark','iOS style',['#000','#1c1c1e','#0a84ff']],['light','Light','White cards',['#fff','#f1f5f9','#2563eb']]];
+const LAYS=[['classic','Classic','The current layout: tabs at the bottom, weight above reps'],['compact','Compact','Tabs at the top, weight and reps side by side, sets as small pills, so more fits on one screen'],['gym','Gym mode','Huge numbers and buttons for sweaty thumbs, with Prev and Next pinned to the bottom']];
 function renderSkins(){
-  const r=document.documentElement,c=r.dataset.skin||'',lc=r.dataset.layout||'';
+  const r=document.documentElement,c=r.dataset.skin||'abyss',lc=r.dataset.layout||'classic';
   $('#skins').innerHTML=SKINS.map(([k,n,d,sw])=>`<button class="sk" data-k="${k}" aria-pressed="${k===c}"><span class="sw">${sw.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
   $('#lays').innerHTML=LAYS.map(([k,n,d])=>`<button class="sk" data-l="${k}" aria-pressed="${k===lc}"><span><b>${n}</b><small>${d}</small></span></button>`).join('');
 }
 $('#lookb').addEventListener('click',()=>{renderSkins();$('#sheet').hidden=false;$('#sdone').focus()});
 const setAttr=(n,v)=>{const r=document.documentElement;if(v)r.dataset[n]=v;else delete r.dataset[n]};
-$('#skins').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;setAttr('skin',b.dataset.k);ls('skin',b.dataset.k);renderSkins();drawChart()});
-$('#lays').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;setAttr('layout',b.dataset.l);ls('layout',b.dataset.l);renderSkins();drawChart()});
+$('#skins').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;setAttr('skin',b.dataset.k);setPref('skin',b.dataset.k);renderSkins();drawChart()});
+$('#lays').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;setAttr('layout',b.dataset.l);setPref('layout',b.dataset.l);renderSkins();drawChart()});
 $('#sdone').addEventListener('click',()=>{$('#sheet').hidden=true});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
@@ -1098,7 +1110,7 @@ async function connect(){
   store={save:w=>db.doc(base+'/'+w.id).set(w),del:id=>db.doc(base+'/'+id).delete()};
   planStore={save:p=>db.doc(base+'/lists/settings/plan').set(p)};
   maxStore={save:m=>db.doc(base+'/lists/maxes/'+m.id).set(m),del:id=>db.doc(base+'/lists/maxes/'+id).delete()};
-  db.collection(base+'/lists/settings').onSnapshot(sn=>{if(planT)return;const d=sn.docs.find(x=>x.id==='plan')||sn.docs.find(x=>Array.isArray(x.data()?.days));const pl=d&&normPlan(d.data());if(pl){plan=pl;ls('plan',plan)}renderAll()},()=>{});
+  db.collection(base+'/lists/settings').onSnapshot(sn=>{if(planT)return;const d=sn.docs.find(x=>x.id==='plan')||sn.docs.find(x=>Array.isArray(x.data()?.days));const pl=d&&normPlan(d.data());if(pl){plan=pl;ls('plan',plan);applyPrefs()}renderAll()},()=>{});
   db.collection(base+'/lists/maxes').onSnapshot(sn=>{maxes=sn.docs.map(d=>{const x=d.data();return{...x,id:x.id||d.id}}).filter(x=>x.name&&x.weight>0);renderAll()},()=>{});
   db.collection(base).onSnapshot(s=>{
     clearTimeout(t);
@@ -1118,6 +1130,7 @@ function fixDraft(d){
   return x;
 }
 function start(data){
+  applyPrefs();
   draft=fixDraft(data?.draft||ls('draft'));
   renderHead();renderLog();route();keep();connect();
 }
