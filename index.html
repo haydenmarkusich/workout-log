@@ -626,7 +626,7 @@ function prCheck(e,s){
 }
 const cur=()=>draft.exercises[draft.pos];
 const nextIdx=e=>e.sets.findIndex(s=>!s.done);
-function wcText(){const n=draft.exercises.length,el=elapsed();return (draft.past?'Past workout, '+fmtD(draft.date,{weekday:'short',month:'short',day:'numeric'})+' · ':'')+'Exercise '+(draft.pos+1)+' of '+n+(el?' · '+el+' min':'')+' · tap to change day'}
+function wcText(){const n=draft.exercises.length,el=elapsed();return (draft.past?'Past workout, ':'')+fmtD(draft.date,{weekday:'short',month:'short',day:'numeric'})+' · Exercise '+(draft.pos+1)+' of '+n+(el?' · '+el+' min':'')+' · tap to change day'}
 const clock=setInterval(()=>{if(view==='log'&&draft.screen==='ex'&&draft.startedAt&&draft.exercises.length)$('#wc').textContent=wcText()},30000);
 function renderEx(){
   const n=draft.exercises.length;
