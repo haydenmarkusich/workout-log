@@ -36,11 +36,15 @@ header h1{font-size:26px;flex:1}
 .unit button[aria-pressed=true]{background:var(--hink);color:var(--hbg)}
 .lookb{background:none;color:inherit;border:2px solid currentColor;border-radius:999px;min-height:36px;padding:0 12px;font-size:15px}
 @media(max-width:480px){.heat{order:3;width:100%;justify-content:space-between}}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{grid-area:n;position:relative;z-index:5;background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav .wrap{display:flex}
 nav a{flex:1;text-align:center;padding:14px 0 12px;color:var(--mute);text-decoration:none;font:700 18px var(--fh);border-top:3px solid transparent;margin-top:-1px}
 nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
-main{padding:18px 0 calc(100px + env(safe-area-inset-bottom,0px))}
+html,body{height:100%}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"h" "m" "n";overflow:hidden}
+header{grid-area:h}
+main{grid-area:m;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.mi{padding-top:18px;padding-bottom:32px}
 section[hidden],div[hidden]{display:none}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
@@ -173,13 +177,12 @@ svg text{font:13px var(--fb);fill:var(--mute)}
 .ovr.cur b{color:var(--blue)}
 .dl{font:800 22px/1 var(--fh);color:var(--blue)}
 .dl.dn{color:var(--err)}.dl.eq{color:var(--mute);font-size:17px}
-:root[data-layout=compact] body{display:flex;flex-direction:column}
+:root[data-layout=compact] body{grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"h" "n" "m"}
 :root[data-layout=compact] header{order:0;padding:8px 0}
 :root[data-layout=compact] header h1{font-size:20px}
-:root[data-layout=compact] nav{order:1;position:sticky;top:0;bottom:auto;padding-bottom:0;border-top:0;border-bottom:1px solid var(--line)}
+:root[data-layout=compact] nav{padding-bottom:0;border-top:0;border-bottom:1px solid var(--line)}
 :root[data-layout=compact] nav a{border-top:0;border-bottom:3px solid transparent;margin:0 0 -1px;padding:10px 0 8px}
 :root[data-layout=compact] nav a[aria-current=page]{border-color:var(--acc)}
-:root[data-layout=compact] main{order:2;width:100%;padding-bottom:40px}
 :root[data-layout=compact] .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 :root[data-layout=compact] .tpl{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root[data-layout=compact] .card{padding:14px}
@@ -212,7 +215,7 @@ svg text{font:13px var(--fb);fill:var(--mute)}
 :root[data-layout=gym] .step input{height:84px;font-size:52px}
 :root[data-layout=gym] .sl{font-size:16px}
 :root[data-layout=gym] .big{min-height:76px;font-size:22px}
-:root[data-layout=gym] .nav2{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:10px 0;margin-top:8px;z-index:3}
+:root[data-layout=gym] .nav2{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:8px;z-index:3}
 :root[data-layout=gym] .nav2 button{min-height:60px;font-size:20px}
 :root[data-layout=gym] .dot{width:48px;min-height:48px}
 :root[data-layout=gym] .tp{min-height:110px}
@@ -281,7 +284,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
     <div class="unit" role="group" aria-label="Weight unit"><button id="u-lb" data-u="lb">lb</button><button id="u-kg" data-u="kg">kg</button></div>
   </div>
 </header>
-<main class="wrap">
+<main><div class="wrap mi">
   <p class="status" id="status">Loading your workouts…</p>
 
   <section id="v-log">
@@ -417,7 +420,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
     <input id="prq" type="search" placeholder="Search records" aria-label="Search records" style="margin-top:16px">
     <div id="prl"></div>
   </section>
-</main>
+</div></main>
 <nav><div class="wrap">
   <a href="#log" data-v="log">Log</a>
   <a href="#history" data-v="history">History</a>
@@ -530,7 +533,7 @@ function lastTop(name){
 const setsTxt=(e,u)=>e.sets.map(s=>(s.weight==null?'BW':r1(s.weight))+'×'+s.reps).join(', ')+(e.sets.some(s=>s.weight!=null)?' '+u:'');
 
 /* ---------- log screens ---------- */
-function show(s){draft.screen=s;renderLog();keep();scrollTo(0,0)}
+function show(s){draft.screen=s;renderLog();keep();$('main').scrollTo(0,0)}
 function renderLog(){
   let s=draft.screen;
   if((s==='ex'||s==='done')&&!draft.exercises.length&&!draft.id&&!draft.abs)s=draft.screen='start';
@@ -1032,7 +1035,7 @@ function route(){
   if(view==='history')renderList();
   if(view==='prs')renderPRs();
 }
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{route();$('main').scrollTo(0,0)});
 function renderAll(){renderHead();renderNames();renderList();if(view==='progress')renderProgress();if(view==='prs')renderPRs();renderLog()}
 
 $('.unit').addEventListener('click',e=>{
