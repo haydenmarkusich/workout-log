@@ -302,6 +302,8 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
       <div class="kp" id="stats"></div>
       <div class="lh"><h2 id="sh">Start a workout</h2><button class="link" id="sback" hidden>‹ Back to workout</button></div>
       <div class="seg seg2" id="style" role="group" aria-label="How to set up each exercise"></div>
+      <label class="f" id="sdl" style="margin-bottom:6px">Workout date<input type="date" id="sdate"></label>
+      <p class="sug" id="sdn" style="margin:0 0 10px" hidden>Logging a past workout. The timer and new-best alerts are off, and “last time” only looks at workouts before this date.</p>
       <p class="last" id="snote"></p>
       <div class="tpl" id="tpl"></div>
       <button class="link" id="editp" style="margin:12px 0 0 -6px">Edit days and abs exercises</button>
@@ -486,7 +488,7 @@ const BIG=['Bench press','Squat','Deadlift','Overhead press'];
 let unit=ls('unit')==='kg'?'kg':'lb';
 let style=ls('style')==='plan'?'plan':'failure';
 let workouts=[],store=null,view='log',armed=null,undoFn=null,toastT=0,chartPts=[],pickG='Chest',hf='All',pickFrom='start';
-const blank=()=>({id:null,date:today(),notes:'',split:'',unit,abs:false,exercises:[],pos:0,screen:'start',startedAt:null,dur:'',durEdited:false,cal:''});
+const blank=()=>({id:null,date:today(),notes:'',split:'',unit,abs:false,exercises:[],pos:0,screen:'start',startedAt:null,dur:'',durEdited:false,cal:'',past:false});
 const elapsed=()=>draft.startedAt?Math.max(1,Math.round((Date.now()-draft.startedAt)/60000)):null;
 let draft=blank();
 function groupOf(e){
@@ -533,7 +535,7 @@ function names(){
 function renderNames(){const n=names(),lo=new Set(n.map(x=>x.toLowerCase())),more=[...plan.days.flatMap(d=>d.ex),...maxes.map(m=>m.name),...PRESETS].filter(x=>!lo.has(x.toLowerCase())&&lo.add(x.toLowerCase()));$('#names').innerHTML=[...n,...more].map(x=>`<option value="${esc(x)}">`).join('')}
 function lastFor(name){
   if(!name)return null;
-  for(const w of sorted()){if(w.id===draft.id)continue;const e=(w.exercises||[]).find(e=>e.name.toLowerCase()===name.toLowerCase());if(e)return{w,e}}
+  for(const w of sorted()){if(w.id===draft.id||w.date>draft.date)continue;const e=(w.exercises||[]).find(e=>e.name.toLowerCase()===name.toLowerCase());if(e)return{w,e}}
   return null;
 }
 const toDraftUnit=(w,u)=>u===draft.unit?w:u==='kg'?w*2.20462:w/2.20462;
@@ -584,6 +586,7 @@ function renderStart(){
   $('#stats').hidden=inProg;
   $('#sh').textContent=inProg?'Switch day':'Start a workout';
   $('#sback').hidden=!inProg;
+  const sd=$('#sdate');$('#sdl').hidden=inProg;sd.max=today();if(!sd.value||sd.value>today())sd.value=today();$('#sdn').hidden=inProg||sd.value>=today();
   $('#snote').textContent=!inProg?'':logged?'You’ve logged '+logged+' set'+(logged===1?'':'s')+' in '+(draft.split||'this workout')+'. Switching replaces them, and you can undo.':'Pick the day you want to train.';
   const nd=inProg?-1:nextDay();
   $('#tpl').innerHTML=plan.days.map((t,i)=>{const c=inProg&&draft.split===t.n,nx=i===nd;return`<button class="tp${c||nx?' cur':''}" data-t="${i}"${c?' aria-current="true"':''}><b>${esc(t.n||'Untitled day')}</b><span>${c?'Current workout · tap to restart it':(nx?'Up next · ':'')+t.ex.length+' exercise'+(t.ex.length===1?'':'s')+' · '+(style==='failure'?'2 sets each to failure':'3 × 10 each')}</span></button>`}).join('')+
@@ -592,7 +595,8 @@ function renderStart(){
 $('#tpl').addEventListener('click',e=>{
   const b=e.target.closest('[data-t]');if(!b)return;
   const old=snapD(),had=old.exercises.length>0;
-  draft={...blank(),id:had?old.id:null,date:had?old.date:today(),abs:had?old.abs:false,notes:had?old.notes:'',startedAt:had?old.startedAt:null,cal:had?old.cal:''};
+  draft={...blank(),id:had?old.id:null,date:had?old.date:($('#sdate').value&&$('#sdate').value<=today()?$('#sdate').value:today()),abs:had?old.abs:false,notes:had?old.notes:'',startedAt:had?old.startedAt:null,cal:had?old.cal:''};
+  draft.past=draft.date<today();if(draft.past){draft.durEdited=true;draft.startedAt=null}
   if(b.dataset.t==='c'){pickFrom='start';show('pick');if(had)toast('Starting a custom workout',restore(old));return}
   const t=plan.days[+b.dataset.t];if(!t){draft=old;renderLog();return}
   draft.split=t.n;
@@ -600,6 +604,7 @@ $('#tpl').addEventListener('click',e=>{
   show('ex');
   if(had)toast('Switched to '+t.n,restore(old));
 });
+$('#sdate').addEventListener('input',e=>{const v=e.target.value;$('#sdn').hidden=!v||v>=today()});
 $('#wtb').addEventListener('click',()=>show('start'));
 $('#sback').addEventListener('click',()=>show('ex'));
 
@@ -621,7 +626,7 @@ function prCheck(e,s){
 }
 const cur=()=>draft.exercises[draft.pos];
 const nextIdx=e=>e.sets.findIndex(s=>!s.done);
-function wcText(){const n=draft.exercises.length,el=elapsed();return 'Exercise '+(draft.pos+1)+' of '+n+(el?' · '+el+' min':'')+' · tap to change day'}
+function wcText(){const n=draft.exercises.length,el=elapsed();return (draft.past?'Past workout, '+fmtD(draft.date,{weekday:'short',month:'short',day:'numeric'})+' · ':'')+'Exercise '+(draft.pos+1)+' of '+n+(el?' · '+el+' min':'')+' · tap to change day'}
 const clock=setInterval(()=>{if(view==='log'&&draft.screen==='ex'&&draft.startedAt&&draft.exercises.length)$('#wc').textContent=wcText()},30000);
 function renderEx(){
   const n=draft.exercises.length;
@@ -664,8 +669,8 @@ $('#logset').addEventListener('click',()=>{
   const e=cur(),k=nextIdx(e);if(k<0)return;const s=e.sets[k];
   if(!(num(s.reps)>0)){$('#emsg').textContent='Enter how many reps you got first.';return}
   if(s.weight!==''&&num(s.weight)==null){$('#emsg').textContent='Weight needs to be a number, or empty for bodyweight.';return}
-  s.done=true;s.pr=prCheck(e,s);
-  if(!draft.startedAt)draft.startedAt=Date.now();
+  s.done=true;s.pr=draft.past?'':prCheck(e,s);
+  if(!draft.startedAt&&!draft.past)draft.startedAt=Date.now();
   const nx=e.sets[k+1];if(nx&&!nx.done)nx.weight=s.weight;
   renderEx();keep();
   toast(s.pr?'New best! '+s.pr:'Set '+(k+1)+' logged',()=>{s.done=false;s.pr='';renderEx();keep()});
@@ -698,17 +703,18 @@ function renderDone(){
   $('#discard').hidden=!!draft.id;
   $('#date').value=draft.date;$('#notes').value=draft.notes||'';
   $('#dur').value=draft.durEdited?draft.dur:(elapsed()??'');$('#cal').value=draft.cal||'';
-  $('#durn').textContent=draft.durEdited?'':draft.startedAt?'Timed from your first set. Saving stops the clock.':'The timer starts when you log your first set.';
+  $('#durn').textContent=draft.past&&!draft.dur?'Past workout: add the length if you remember it.':draft.durEdited?'':draft.startedAt?'Timed from your first set. Saving stops the clock.':'The timer starts when you log your first set.';
   $('#abs2').setAttribute('aria-pressed',!!draft.abs);$('#abs2t').textContent=draft.abs?'Yes':'No';
   $('#sum').innerHTML=draft.exercises.map((e,i)=>{const d=e.sets.filter(s=>s.done);return`<button class="sumr" data-i="${i}"><span><b>${esc(e.name)}</b><em${d.length?'':' class="skip"'}>${d.length?esc(d.map(s=>wTxt(s.weight)+'×'+s.reps).join(', ')+(d.some(s=>s.weight!=='')?' '+draft.unit:'')):'No sets logged, won’t be saved'}</em></span><span>›</span></button>`}).join('');
 }
 $('#sum').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;draft.pos=+b.dataset.i;show('ex')});
-$('#date').addEventListener('input',e=>{draft.date=e.target.value||today();keep()});
+$('#date').addEventListener('input',e=>{draft.date=e.target.value||today();if(draft.date<today()&&!draft.past&&!draft.id){draft.past=true;draft.startedAt=null;draft.durEdited=true;$('#dur').value=draft.dur||''}keep()});
+$('#date').max=today();
 $('#notes').addEventListener('input',e=>{draft.notes=e.target.value;keep()});
 $('#dur').addEventListener('input',e=>{draft.dur=e.target.value.trim();draft.durEdited=true;$('#durn').textContent='';keep()});
 $('#cal').addEventListener('input',e=>{draft.cal=e.target.value.trim();keep()});
 $('#addex2').addEventListener('click',()=>{pickFrom='done';show('pick')});
-$('#discard').addEventListener('click',()=>{const old=snapD();draft=blank();renderLog();keep();toast('Workout discarded',restore(old))});
+$('#discard').addEventListener('click',()=>{const old=snapD();draft=blank();$('#sdate').value=today();renderLog();keep();toast('Workout discarded',restore(old))});
 $('#cancel').addEventListener('click',()=>{draft=blank();renderLog();keep();location.hash='history'});
 $('#save').addEventListener('click',async()=>{
   const ex=draft.exercises.map(e=>({name:e.name.trim(),group:groupOf(e),sets:e.sets.filter(s=>s.done).map(s=>({weight:String(s.weight??'').trim()===''?null:num(s.weight),reps:Math.round(num(s.reps)||0)})).filter(s=>s.reps>0)})).filter(e=>e.name&&e.sets.length);
@@ -717,7 +723,7 @@ $('#save').addEventListener('click',async()=>{
   const prev=draft.id?workouts.find(w=>w.id===draft.id):null;
   const w={id:draft.id||newId(),date:draft.date||today(),split:draft.split||'',notes:(draft.notes||'').trim(),unit:draft.unit||unit,exercises:ex,abs:!!draft.abs,durationMin:(draft.durEdited?Math.round(num(draft.dur)||0):(elapsed()||0))||null,calories:Math.round(num(draft.cal)||0)||null,createdAt:prev?.createdAt||Date.now(),savedAt:Date.now()};
   const b=$('#save');b.disabled=true;$('#msg').textContent='';
-  try{await store.save(w);draft=blank();keep();renderLog();toast(prev?'Changes saved':'Workout saved');location.hash='history'}
+  try{await store.save(w);draft=blank();$('#sdate').value=today();keep();renderLog();toast(prev?'Changes saved':'Workout saved');location.hash='history'}
   catch(err){$('#msg').textContent="Couldn't save. Your workout is kept here; try again."}
   b.disabled=false;
 });
@@ -757,7 +763,7 @@ function absStart(){
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}
   if(AT.done)absReset();
   AT.running=true;AT.started=true;AT.held=false;AT.endAt=Date.now()+AT.left;
-  if(!draft.startedAt&&draft.exercises.length){draft.startedAt=Date.now();keep()}
+  if(!draft.startedAt&&!draft.past&&draft.exercises.length){draft.startedAt=Date.now();keep()}
   clearInterval(AT.iv);AT.iv=setInterval(absTick,200);getWake();renderAbs();
 }
 function absPause(){if(!AT.running)return;AT.left=Math.max(0,AT.endAt-Date.now());AT.running=false;clearInterval(AT.iv);relWake();renderAbs()}
