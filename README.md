@@ -2,6 +2,8 @@
 
 A phone-first strength training tracker that I use at the gym. It walks through a session one exercise at a time, suggests when to go up in weight, flags new personal records as sets are logged, and runs my abs routine on an interval timer.
 
+**Try it:** [haydenmarkusich.github.io/workout-log](https://haydenmarkusich.github.io/workout-log/) (on a phone, add it to your Home Screen for the full-screen app).
+
 I built it with [Claude Code](https://claude.com/claude-code) to get hands-on with AI-assisted development. I made the product decisions, tested it in real workouts, and iterated on feedback from friends and family.
 
 ## Features
@@ -38,9 +40,11 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - **Accurate timers.** The abs timer counts down from timestamps rather than ticking a counter, so it stays correct when the phone sleeps.
 - **Estimated one-rep max** uses the Epley formula: weight × (1 + reps / 30).
 
-## Try it locally
+## Running it
 
-Download `index.html` and open it in a browser. Outside Claude it saves to that browser only.
+- **GitHub Pages:** the link above. Workouts save in that browser only.
+- **Locally:** download the repository and open `index.html` in a browser.
+- **Claude artifact:** my own copy runs inside Claude, where workouts sync across my devices through my account.
 
 ## What's next
 

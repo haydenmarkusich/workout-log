@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workout log">
+<meta name="theme-color" content="#1747c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
 <title>Workout log</title>
 <meta name="claude:search" content="A phone workout tracker that walks through a session one exercise at a time with large plus and minus buttons for weight and reps. Editable training days load in one tap, it suggests when to go up in weight and flags new bests as sets are logged, and an interval timer runs the abs routine. History, progress charts and a personal records tab with tested one-rep maxes sit in bottom tabs, with dark-blue looks and three layouts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +29,7 @@ html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
 h1,h2,h3{font-family:var(--fh);font-weight:800;line-height:1.05;margin:0}
 .wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{background:var(--hbg);color:var(--hink);padding:12px 0;border-bottom:1px solid var(--hline,transparent)}
+header{background:var(--hbg);color:var(--hink);padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px;border-bottom:1px solid var(--hline,transparent)}
 .top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
 header h1{font-size:26px;flex:1}
 .heat{display:flex;gap:10px}
@@ -1071,18 +1078,18 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hi
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
 
 /* ---------- storage ---------- */
-function localMode(){
+function localMode(standalone){
   workouts=ls('workouts')||[];
   const put=()=>{ls('workouts',workouts);renderAll()};
   store={save:async w=>{workouts=workouts.filter(x=>x.id!==w.id).concat(w);put()},del:async id=>{workouts=workouts.filter(x=>x.id!==id);put()}};
   maxes=ls('maxes')||[];
   planStore={save:async()=>{}};
   maxStore={save:async m=>{maxes=maxes.filter(x=>x.id!==m.id).concat(m);ls('maxes',maxes);renderAll()},del:async id=>{maxes=maxes.filter(x=>x.id!==id);ls('maxes',maxes);renderAll()}};
-  status('Saving on this device only. Open this page in Claude while signed in to sync across devices.');
+  status(standalone?'Your workouts save in this browser on this device.':'Saving on this device only. Open this page in Claude while signed in to sync across devices.');
   renderAll();
 }
 async function connect(){
-  if(!window.claude?.use){localMode();return}
+  if(!window.claude?.use){localMode(true);return}
   const t=setTimeout(()=>status('Still connecting… your workout is kept while you wait.'),10000);
   let db=null,user=null,me=null;
   try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);me=await user?.id()}catch{}
