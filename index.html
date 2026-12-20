@@ -34,6 +34,8 @@ header h1{font-size:26px;flex:1}
 .unit{display:flex;border:2px solid currentColor;border-radius:999px;overflow:hidden;flex:none}
 .unit button{background:none;border:0;color:inherit;font:600 15px var(--fb);min-height:36px;padding:0 12px;cursor:pointer;border-radius:0}
 .unit button[aria-pressed=true]{background:var(--hink);color:var(--hbg)}
+claude-share{--claude-color:var(--hink);--claude-background:transparent;--claude-radius:999px;--claude-height:36px;--claude-font-family:var(--fb);flex:none}
+@media(max-width:420px){header h1{font-size:21px}.lookb,.unit button{padding:0 10px}}
 .lookb{background:none;color:inherit;border:2px solid currentColor;border-radius:999px;min-height:36px;padding:0 12px;font-size:15px}
 @media(max-width:480px){.heat{order:3;width:100%;justify-content:space-between}}
 nav{grid-area:n;position:relative;z-index:5;background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -280,6 +282,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
   <div class="wrap top">
     <h1>Workout log</h1>
     <div class="heat" id="heat" aria-label="Workouts this week"></div>
+    <claude-share></claude-share>
     <button class="lookb" id="lookb">Look</button>
     <div class="unit" role="group" aria-label="Weight unit"><button id="u-lb" data-u="lb">lb</button><button id="u-kg" data-u="kg">kg</button></div>
   </div>
