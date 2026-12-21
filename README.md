@@ -30,7 +30,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - History with search, muscle-group filters, edit, repeat and delete with undo
 - Suggests which day is up next based on the last workout
 - lb or kg, converted correctly across workouts logged in either
-- Eight color schemes and three layouts (classic, compact, and a large-button gym mode)
+- Fifteen color schemes and six layouts (classic, compact, floating, a large-button gym mode, a clean Studio look with tab icons, and a table-style Ledger)
 
 ## How it's built
 
