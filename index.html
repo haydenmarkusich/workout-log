@@ -285,6 +285,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
 :root[data-layout=float] header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :root[data-layout=float] header .top{justify-content:flex-end}
 :root[data-layout=float] .heat{flex:1;order:-1;width:auto;margin-right:14px}
+@media(max-width:420px){:root[data-layout=float] .heat{flex:none;order:3;width:100%;margin:10px 0 0}}
 :root[data-layout=float] nav{grid-area:m;align-self:end;justify-self:center;width:calc(100% - 2*max(12px,env(safe-area-inset-left,0px)));max-width:400px;box-sizing:border-box;margin:0 0 max(14px,env(safe-area-inset-bottom,0px));padding:6px;background:color-mix(in srgb,var(--navbg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 :root[data-layout=float] nav .wrap{padding:0;gap:2px}
 :root[data-layout=float] nav a{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;border:0;margin:0;border-radius:999px;padding:12px 4px;font-size:clamp(13px,4vw,17px);letter-spacing:0;white-space:nowrap}
@@ -323,11 +324,23 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
 .sk[aria-pressed=true]{border-color:var(--acc)}
 .sk b{display:block;font:800 20px/1.1 var(--fh)}
 .sk small{color:var(--mute);font-size:14px}
-.sw{display:flex;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
-.sw i{width:18px;height:48px}
-.skg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
-.skg .sk{margin:0;flex-direction:column;align-items:stretch;gap:8px}
-.skg .sw i{flex:1;height:26px}
+.sheetc .lh{margin-bottom:4px}
+.sheetc .last{margin-top:18px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 10px}
+.lk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 8px}
+.lk-h h3{margin:0;font:800 13px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lk-h span{font-size:14px;color:var(--ink);text-align:right}
+.swg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 2px}
+.swb{display:grid;justify-items:center;gap:6px;background:none;color:var(--ink);padding:6px 0;min-height:0;font:600 12px/1.1 var(--fb);white-space:nowrap}
+.swb i{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 1px var(--line);position:relative}
+.swb[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.swb[aria-pressed=true] i::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 18px/1 var(--fb);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.swb{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:350px){.swg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lyg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lyg .sk{margin:0;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;min-height:72px}
+.lyg .sk b{font-size:19px}
+.lyg .sk small{font-size:13px;line-height:1.3}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;gap:8px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 .toast button{background:none;color:var(--bg);text-decoration:underline;padding:0 10px}
@@ -490,7 +503,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
   <a href="#prs" data-v="prs">PRs</a>
 </div></nav>
 <datalist id="names"></datalist>
-<div class="sheet" id="sheet" hidden><div class="sheetc wrap" role="dialog" aria-label="Choose a look"><div class="lh"><h2>Look</h2><button class="link" id="sdone">Done</button></div><h3 class="sub" style="margin-top:0">Colors</h3><div id="skins" class="skg"></div><h3 class="sub">Layout</h3><div id="lays"></div><p class="last">Saved on this device. Your workouts and buttons work the same in every look.</p></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheetc wrap" role="dialog" aria-label="Choose a look"><div class="grab" aria-hidden="true"></div><div class="lh"><h2>Look</h2><button class="link" id="sdone">Done</button></div><div class="lk-h"><h3>Layout</h3></div><div id="lays" class="lyg"></div><div class="lk-h"><h3>Color</h3><span id="skn"></span></div><div id="skins"></div><p class="last">Changing the look never touches your workouts.</p></div></div>
 <div class="toast" id="toast" hidden><span id="tt"></span><button id="tu">Undo</button></div>
 
 <script>
@@ -1158,12 +1171,16 @@ $('.unit').addEventListener('click',e=>{
 $('#tu').addEventListener('click',()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;f?.()});
 
 /* ---------- looks ---------- */
-const SKINS=[['midnight','Midnight','The original',['#0d1117','#1747c9','#3b82f6']],['navy','Navy','Inter font',['#0a1628','#0f2a5c','#4f8cff']],['abyss','Abyss','Near-black, sky blue',['#020617','#0b1224','#38bdf8']],['royal','Royal','Rich royal blue',['#0b1437','#1b2a7a','#5b7cfa']],['steel','Steel','Muted blue-grey',['#0e1621','#152131','#5b9bd5']],['crimson','Crimson','Deep red',['#14080a','#2a0d12','#e5484d']],['garnet','Garnet','Wine and rose',['#1a0b14','#3b0f22','#f43f5e']],['amethyst','Amethyst','Rich violet',['#120b1f','#24164a','#8b5cf6']],['plum','Plum','Dark magenta',['#170b17','#3a1239','#c026d3']],['emerald','Emerald','Deep green',['#04140e','#063826','#10b981']],['forest','Forest','Dark olive and lime',['#0d140b','#1a2e14','#84cc16']],['ocean','Ocean','Teal and cyan',['#04202b','#0a3140','#22d3ee']],['apple','iPhone dark','iOS style',['#000','#1c1c1e','#0a84ff']],['light','Light','White cards',['#fff','#f1f5f9','#2563eb']]];
-const LAYS=[['classic','Classic','The current layout: tabs at the bottom, weight above reps'],['compact','Compact','Tabs at the top, weight and reps side by side, sets as small pills, so more fits on one screen'],['float','Floating','No title bar, a floating pill for the tabs, weight and reps as tall side-by-side dials, and sets as tiles'],['gym','Gym mode','Huge numbers and buttons for sweaty thumbs, with Prev and Next pinned to the bottom']];
+const SKINS=[['midnight','Midnight','The original',['#0d1117','#1747c9','#3b82f6']],['navy','Navy','Inter font',['#0a1628','#0f2a5c','#4f8cff']],['abyss','Abyss','Near-black, sky blue',['#020617','#0b1224','#38bdf8']],['royal','Royal','Rich royal blue',['#0b1437','#1b2a7a','#5b7cfa']],['steel','Steel','Muted blue-grey',['#0e1621','#152131','#5b9bd5']],['crimson','Crimson','Deep red',['#14080a','#2a0d12','#e5484d']],['garnet','Garnet','Wine and rose',['#1a0b14','#3b0f22','#f43f5e']],['amethyst','Amethyst','Rich violet',['#120b1f','#24164a','#8b5cf6']],['plum','Plum','Dark magenta',['#170b17','#3a1239','#c026d3']],['emerald','Emerald','Deep green',['#04140e','#063826','#10b981']],['forest','Forest','Dark olive and lime',['#0d140b','#1a2e14','#84cc16']],['ocean','Ocean','Teal and cyan',['#04202b','#0a3140','#22d3ee']],['apple','iPhone','iOS dark style',['#000','#1c1c1e','#0a84ff']],['light','Light','White cards',['#fff','#f1f5f9','#2563eb']]];
+const LAYS=[['classic','Classic','Tabs at the bottom'],['compact','Compact','Tabs on top, fits more'],['float','Floating','Floating tab bar'],['gym','Gym mode','Huge buttons']];
+const FAMS=[['Blues',['abyss','midnight','navy','royal','steel','ocean']],['Reds and purples',['crimson','garnet','amethyst','plum']],['Greens',['emerald','forest']],['Neutral',['apple','light']]];
 function renderSkins(){
   const r=document.documentElement,c=r.dataset.skin||'abyss',lc=r.dataset.layout||'classic';
-  $('#skins').innerHTML=SKINS.map(([k,n,d,sw])=>`<button class="sk" data-k="${k}" aria-pressed="${k===c}"><span class="sw">${sw.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
-  $('#lays').innerHTML=LAYS.map(([k,n,d])=>`<button class="sk" data-l="${k}" aria-pressed="${k===lc}"><span><b>${n}</b><small>${d}</small></span></button>`).join('');
+  const SK=Object.fromEntries(SKINS.map(x=>[x[0],x])),cur=SK[c]||SK.abyss,ly=LAYS.find(x=>x[0]===lc)||LAYS[0];
+  const sw=k=>{const[,n,d,[a,b,x]]=SK[k];return`<button class="swb" data-k="${k}" aria-pressed="${k===c}" aria-label="${esc(n+', '+d)}"><i style="background:linear-gradient(135deg,${x} 0 50%,${a==='#fff'?b:a} 50%)"></i>${esc(n)}</button>`};
+  $('#skins').innerHTML=`<div class="swg">${FAMS.flatMap(f=>f[1]).filter(k=>SK[k]).map(sw).join('')}</div>`;
+  $('#skn').textContent=cur[1]+' · '+cur[2];
+  $('#lays').innerHTML=LAYS.map(([k,n,d])=>`<button class="sk" data-l="${k}" aria-pressed="${k===lc}"><b>${n}</b><small>${d}</small></button>`).join('');
 }
 $('#lookb').addEventListener('click',()=>{renderSkins();$('#sheet').hidden=false;$('#sdone').focus()});
 const setAttr=(n,v)=>{const r=document.documentElement;if(v)r.dataset[n]=v;else delete r.dataset[n]};
