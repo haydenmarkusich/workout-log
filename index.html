@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="20261221023212">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,6 +439,9 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
 .toast>span{flex:1 1 auto}
 .toast>button{flex:none}
 .toast[hidden]{display:none}
+.upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:10px;background:var(--acc);color:var(--onacc);border-radius:999px;padding:5px 5px 5px 16px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.upd[hidden]{display:none}
+.upd button{background:var(--onacc);color:var(--acc);border-radius:999px;min-height:36px;padding:0 16px;font-size:15px;flex:none}
 .toast button{background:none;color:var(--bg);text-decoration:underline;padding:0 10px}
 </style>
 </head>
@@ -599,6 +603,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
 </div></nav>
 <datalist id="names"></datalist>
 <div class="sheet" id="sheet" hidden><div class="sheetc wrap" role="dialog" aria-label="Choose a look"><div class="grab" aria-hidden="true"></div><div class="lh"><h2>Look</h2><button class="link" id="sdone">Done</button></div><div class="lk-h"><h3>Layout</h3></div><div id="lays" class="lyg"></div><div class="lk-h"><h3>Color</h3><span id="skn"></span></div><div id="skins"></div><p class="last">Changing the look never touches your workouts.</p></div></div>
+<div class="upd" id="upd" hidden role="status"><span>A new version of the app is ready</span><button id="updb">Update</button></div>
 <div class="toast" id="toast" hidden><span id="tt"></span><button id="tu">Undo</button></div>
 
 <script>
@@ -1284,6 +1289,25 @@ $('#lays').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(
 $('#sdone').addEventListener('click',()=>{$('#sheet').hidden=true});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').hidden=true});
+
+/* ---------- updates (GitHub Pages copy only; Claude updates its own copy) ---------- */
+const BUILD=document.querySelector('meta[name=build]')?.content||'';
+let updAt=0;
+const updURL=b=>location.pathname+'?v='+encodeURIComponent(b)+location.hash;
+async function checkUpdate(resume){
+  if(window.claude?.use||!/^https?:$/.test(location.protocol)||Date.now()-updAt<30000)return;
+  updAt=Date.now();
+  let nb;
+  try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;nb=(await r.text()).match(/<meta name="build" content="([^"]+)">/)?.[1]}catch{return}
+  if(!nb||nb===BUILD)return;
+  const busy=document.activeElement?.matches?.('input,textarea')||AT.running;
+  let tried='';try{tried=sessionStorage.getItem('wl.upd')||''}catch{}
+  if(resume&&!busy&&tried!==nb){try{sessionStorage.setItem('wl.upd',nb)}catch{}keep();location.replace(updURL(nb));return}
+  $('#upd').hidden=false;$('#updb').onclick=()=>{keep();location.replace(updURL(nb))};
+}
+setTimeout(()=>checkUpdate(true),2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
+setInterval(()=>{if(document.visibilityState==='visible')checkUpdate(false)},10*60*1000);
 
 /* ---------- storage ---------- */
 function localMode(standalone){
