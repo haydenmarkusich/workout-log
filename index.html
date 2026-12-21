@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261221023212">
+<meta name="build" content="20261221023503">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -187,7 +187,10 @@ h3.sub{font-size:20px;margin:18px 0 8px}
 .tp.wide{grid-column:1/-1;background:none;box-shadow:none;border:1.5px dashed var(--line);min-height:60px}
 
 /* exercise screen */
-.wtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.wtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wtop .chipb{padding:0 12px;flex:none}
+.wtop .link{flex:none;padding:0 4px}
+@media(max-width:430px){.wtop{flex-wrap:wrap;row-gap:6px}.wtop .wtb{flex:1 1 100%}.wtop .link{margin-left:auto}}
 .wtb{flex:1;text-align:left;background:none;color:var(--ink);padding:2px 0;display:grid;justify-items:start}
 .wtb b{font:800 22px/1.1 var(--fh)}
 .wtb b i{font-style:normal;color:var(--blue);font-size:16px}
@@ -474,6 +477,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
       <div class="wtop">
         <button class="wtb" id="wtb" aria-label="Change workout day"><b><span id="wt">Workout</span> <i>▾</i></b><span id="wc"></span></button>
         <button class="chipb" id="abs1" aria-pressed="false">Abs</button>
+        <button class="chipb" id="card1" aria-pressed="false">Cardio</button>
         <button class="link" id="tofin">Finish</button>
       </div>
       <div class="dots" id="dots"></div>
@@ -498,6 +502,7 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
     </div>
 
     <div id="s-done" hidden>
+      <button class="link" id="dback" hidden style="margin:0 0 6px -6px">‹ Back to workout</button>
       <div class="lh"><h2 id="dt">Finish workout</h2><button class="link" id="cancel" hidden>Cancel edit</button></div>
       <button class="absb" id="abs2" aria-pressed="false"><span>Did your 5-minute abs?</span><i id="abs2t">No</i></button>
       <button class="link" id="abs3" style="margin:0 0 4px -6px">Start the abs timer</button>
@@ -805,6 +810,7 @@ function renderEx(){
   $('#wc').textContent=wcText();
   $('#abs1').setAttribute('aria-pressed',!!draft.abs);
   $('#abs1').textContent=draft.abs?'Abs ✓':'Abs';
+  const nc=(draft.cardio||[]).length;$('#card1').setAttribute('aria-pressed',nc>0);$('#card1').textContent=nc?'Cardio ✓':'Cardio';
   $('#dots').innerHTML=draft.exercises.map((x,j)=>`<button class="dot${x.sets.length&&nextIdx(x)<0?' done':''}${j===i?' cur':''}" data-j="${j}" aria-label="${esc(x.name)}">${j+1}</button>`).join('')+`<button class="dot add" data-j="add" aria-label="Add exercise">+</button>`;
   $('#eg').textContent=groupOf(e);
   $('#en').textContent=e.name;
@@ -857,6 +863,8 @@ const go=d=>{const n=draft.exercises.length;if(d>0&&draft.pos>=n-1){show('done')
 $('#prev').addEventListener('click',()=>go(-1));
 $('#next').addEventListener('click',()=>go(1));
 $('#tofin').addEventListener('click',()=>show('done'));
+$('#dback').addEventListener('click',()=>show('ex'));
+$('#card1').addEventListener('click',()=>{show('done');requestAnimationFrame(()=>$('#cardio').scrollIntoView({block:'start',behavior:'smooth'}))});
 let tx=null,ty=null;
 $('#card').addEventListener('touchstart',e=>{if(e.target.closest('input,button'))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $('#card').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
@@ -868,6 +876,7 @@ $('#abs2').addEventListener('click',toggleAbs);
 function renderDone(){
   $('#dt').textContent=draft.id?'Editing '+fmtD(draft.date,{weekday:'short',month:'short',day:'numeric'}):'Finish workout';
   $('#cancel').hidden=!draft.id;
+  $('#dback').hidden=!!draft.id||!draft.exercises.length;
   $('#save').textContent=draft.id?'Save changes':'Save workout';
   $('#discard').hidden=!!draft.id;
   $('#date').value=draft.date;$('#notes').value=draft.notes||'';
