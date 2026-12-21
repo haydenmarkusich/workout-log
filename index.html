@@ -275,8 +275,9 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
 :root[data-layout=float] header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :root[data-layout=float] header .top{justify-content:flex-end}
 :root[data-layout=float] .heat{flex:1}
-:root[data-layout=float] nav{margin:0 max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));padding:4px;border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
-:root[data-layout=float] nav a{border:0;margin:0;border-radius:999px;padding:9px 0}
+:root[data-layout=float] nav{margin:6px max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px));padding:5px;border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+:root[data-layout=float] nav .wrap{padding:0;gap:4px}
+:root[data-layout=float] nav a{border:0;margin:0;border-radius:999px;padding:13px 4px;font-size:16px;letter-spacing:.02em;white-space:nowrap}
 :root[data-layout=float] nav a[aria-current=page]{background:var(--acc);color:var(--onacc)}
 :root[data-layout=float] .tpl{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root[data-layout=float] .tp{min-height:110px;align-content:end;border-radius:22px}
