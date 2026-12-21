@@ -41,8 +41,9 @@ header h1{font-size:26px;flex:1}
 .heat{display:flex;gap:10px}
 .heat div{display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;opacity:.75}
 .heat div.now{opacity:1}
-.heat i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;opacity:.6}
+.heat i{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;opacity:.45;display:grid;place-items:center;font:800 11px/1 var(--fb);font-style:normal}
 .heat .on i{background:currentColor;opacity:1}
+.heat .on i b{color:var(--hbg);font-weight:800}
 .heat .now span{text-decoration:underline;text-underline-offset:3px}
 .unit{display:flex;border:2px solid currentColor;border-radius:999px;overflow:hidden;flex:none}
 .unit button{background:none;border:0;color:inherit;font:600 15px var(--fb);min-height:36px;padding:0 12px;cursor:pointer;border-radius:0}
@@ -552,12 +553,16 @@ const restore=old=>()=>{draft=old;renderLog();keep()};
 /* ---------- header + stats ---------- */
 function renderHead(){
   for(const b of document.querySelectorAll('.unit button'))b.setAttribute('aria-pressed',b.dataset.u===unit);
-  const days=new Set(workouts.map(w=>w.date));
+  const byDay=new Map();
+  for(const w of [...workouts].sort((a,b)=>(a.savedAt||0)-(b.savedAt||0))){if(!byDay.has(w.date))byDay.set(w.date,[]);byDay.get(w.date).push(w.split||'')}
+  const days=new Set(byDay.keys());
   const now=new Date();now.setHours(0,0,0,0);
   const mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
   let cells='';
-  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=ymd(d),on=days.has(k);
-    cells+=`<div class="${on?'on':''}${k===today()?' now':''}"><span>${'MTWTFSS'[i]}</span><i aria-label="${esc(fmtD(k))}${on?': worked out':''}"></i></div>`}
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=ymd(d),sp=byDay.get(k),on=!!sp;
+    const last=on?sp[sp.length-1]:'',ch=on?(last.trim()[0]||'✓').toUpperCase():'';
+    const lbl=on?': '+sp.map(x=>x||'custom workout').join(', '):'';
+    cells+=`<div class="${on?'on':''}${k===today()?' now':''}"><span>${'MTWTFSS'[i]}</span><i role="img" aria-label="${esc(fmtD(k)+lbl)}">${on?`<b>${esc(ch)}</b>`:''}</i></div>`}
   $('#heat').innerHTML=cells;
   const wk=[...days].filter(k=>parseD(k)>=mon&&parseD(k)<=now).length;
   const last=sorted()[0];
