@@ -24,6 +24,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 **Abs interval timer**
 - 8 named exercises, 30 seconds each, a 3-second "get in position" buffer, and a break after every two
 - Break length of 10 to 30 seconds, and a choice to keep going or pause after each break
+- Reads the next exercise out loud so you don't have to look at your phone (can be turned off)
 - Beeps for the last three seconds and at every change; finishing marks abs as done for that workout
 
 **Everything else**

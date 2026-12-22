@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261221023503">
+<meta name="build" content="20261222192533">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -535,6 +535,8 @@ ol.sets li.pr em{color:var(--acc);font-weight:800}
       <div class="seg" id="arest" role="group" aria-label="Break length"></div>
       <div class="sl">After each break</div>
       <div class="seg seg2" id="aauto" role="group" aria-label="After each break"></div>
+      <div id="avoicew"><div class="sl">Read exercises out loud</div>
+      <div class="seg seg2" id="avoice" role="group" aria-label="Read exercises out loud"></div></div>
       <button class="link" id="amark" style="margin-left:-6px"></button>
     </div>
 
@@ -642,7 +644,7 @@ const TPL=[
 
 const DEF_ABS=['In and out crunch','Leg flutters','Starfish crunch','Russian twist','Bicycle crunch','Toe taps','Hip dips','Plank'];
 const DEF_PLAN=()=>({days:TPL.map(t=>({n:t.n,ex:t.ex.map(x=>x[0])})),abs:[...DEF_ABS],goal:12,prefs:{}});
-const PREF_OK={skin:v=>typeof v==='string'&&v.length<20,layout:v=>typeof v==='string'&&v.length<20,unit:v=>v==='lb'||v==='kg',style:v=>v==='failure'||v==='plan',absRest:v=>[10,15,20,30].includes(v),absAfter:v=>v==='auto'||v==='pause'};
+const PREF_OK={skin:v=>typeof v==='string'&&v.length<20,layout:v=>typeof v==='string'&&v.length<20,unit:v=>v==='lb'||v==='kg',style:v=>v==='failure'||v==='plan',absRest:v=>[10,15,20,30].includes(v),absAfter:v=>v==='auto'||v==='pause',absVoice:v=>v==='on'||v==='off'};
 function normPlan(d){
   if(!d||!Array.isArray(d.days))return null;
   const ok=n=>typeof n==='string'&&n.trim();
@@ -947,25 +949,45 @@ $('#cn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cadd').click()});
 $('#pback').addEventListener('click',()=>show(pickFrom==='start'&&!draft.exercises.length?'start':pickFrom==='done'?'done':'ex'));
 
 /* ---------- abs timer ---------- */
-let absAfter=ls('absAfter')==='pause'?'pause':'auto';
+let absAfter=ls('absAfter')==='pause'?'pause':'auto',absVoice=ls('absVoice')==='off'?'off':'on';
 let absRest=[10,15,20,30].includes(+ls('absRest'))?+ls('absRest'):15,absFrom='ex',ac=null,wl=null;
 const AT={ph:0,endAt:0,left:5000,running:false,started:false,done:false,iv:0,lastSec:-1};
 function absPhases(){const N=plan.abs.length,p=[{t:'ready',n:1,d:5}];for(let i=0;i<N;i++){if(i)p.push({t:'switch',n:i+1,d:3});p.push({t:'work',n:i+1,d:30});if(i%2===1&&i<N-1)p.push({t:'rest',n:i+2,d:absRest})}return p}
 let PH=absPhases();
 const mmss=x=>Math.floor(x/60)+':'+pad(Math.floor(x%60));
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch{}}
+/* Voice: the first line must be spoken straight from a tap, or iPhones block speech for the rest of the timer. */
+const canSay='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let utt=null,sayT=0;
+function hush(){clearTimeout(sayT);try{if(canSay&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch{}}
+function say(t,wait){
+  if(!canSay||absVoice==='off')return;
+  hush();
+  const go=()=>{try{utt=new SpeechSynthesisUtterance(t);utt.lang='en-US';speechSynthesis.speak(utt)}catch{}};
+  if(wait)sayT=setTimeout(go,wait);else go();
+}
+const absName=n=>plan.abs[n-1]||'Exercise '+n;
+function sayPhase(skipped){
+  const x=PH[AT.ph];
+  if(AT.done)return say('Abs complete. Nice work.',700);
+  if(AT.held)return say('Break’s over. Tap resume when you’re ready for '+absName(x.n)+'.',400);
+  if(x.t==='work')return say((x.n===plan.abs.length&&x.n>1?'Last one. ':'')+absName(x.n),400);
+  if(x.t==='rest')return say('Break. Next up, '+absName(x.n),400);
+  if(skipped)say('Next, '+absName(x.n));
+}
 function relWake(){try{wl?.release()}catch{}wl=null}
 async function getWake(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function absReset(){clearInterval(AT.iv);PH=absPhases();Object.assign(AT,{ph:0,endAt:0,left:PH[0].d*1000,running:false,started:false,done:false,held:false,iv:0,lastSec:-1});relWake()}
+function absReset(){hush();clearInterval(AT.iv);PH=absPhases();Object.assign(AT,{ph:0,endAt:0,left:PH[0].d*1000,running:false,started:false,done:false,held:false,iv:0,lastSec:-1,said:-1});relWake()}
 function openAbs(from){absFrom=from;if(!AT.started)absReset();show('abs')}
 function absStart(){
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}
   if(AT.done)absReset();
+  if(PH[AT.ph].t==='ready')say('Get ready. First up, '+absName(1));
   AT.running=true;AT.started=true;AT.held=false;AT.endAt=Date.now()+AT.left;
   if(!draft.startedAt&&!draft.past&&draft.exercises.length){draft.startedAt=Date.now();keep()}
   clearInterval(AT.iv);AT.iv=setInterval(absTick,200);getWake();renderAbs();
 }
-function absPause(){if(!AT.running)return;AT.left=Math.max(0,AT.endAt-Date.now());AT.running=false;clearInterval(AT.iv);relWake();renderAbs()}
+function absPause(){hush();if(!AT.running)return;AT.left=Math.max(0,AT.endAt-Date.now());AT.running=false;clearInterval(AT.iv);relWake();renderAbs()}
 function absFinish(){
   clearInterval(AT.iv);AT.running=false;AT.done=true;AT.left=0;relWake();
   beep(784,.18);setTimeout(()=>beep(1046,.4),200);
@@ -982,9 +1004,11 @@ function absNext(skip){
 }
 function absTick(){
   if(!AT.running)return;
-  let rem=AT.endAt-Date.now(),g=0;
-  while(rem<=0&&g++<30){absNext(false);renderAbs();if(!AT.running)return;rem=AT.endAt-Date.now()}
+  let rem=AT.endAt-Date.now(),g=0;const from=AT.ph;
+  while(rem<=0&&g++<30){absNext(false);renderAbs();if(!AT.running){sayPhase();return}rem=AT.endAt-Date.now()}
+  if(AT.ph!==from)sayPhase();
   const sec=Math.ceil(rem/1000);
+  if(sec<=8&&sec>=6&&AT.said!==AT.ph&&PH[AT.ph].t==='work'&&PH[AT.ph+1]?.t==='switch'){AT.said=AT.ph;say('Next, '+absName(PH[AT.ph+1].n))}
   if(sec>=1&&sec<=3&&sec!==AT.lastSec){AT.lastSec=sec;beep(880,.12)}
   drawAbs(rem);
 }
@@ -1008,15 +1032,18 @@ function renderAbs(){
   $('#areset').hidden=!AT.started;
   $('#arest').innerHTML=[10,15,20,30].map(v=>`<button data-r="${v}" aria-pressed="${v===absRest}"${AT.started&&!AT.done?' disabled':''}>${v} s</button>`).join('');
   $('#aauto').innerHTML=[['auto','Keep going'],['pause','Pause until I tap']].map(([k,l])=>`<button data-a="${k}" aria-pressed="${k===absAfter}">${l}</button>`).join('');
+  $('#avoicew').hidden=!canSay;
+  $('#avoice').innerHTML=[['on','Voice on'],['off','Beeps only']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===absVoice}">${l}</button>`).join('');
   $('#amark').textContent=draft.abs?'Abs marked as done · tap to unmark':'Mark abs done without the timer';
   $('#aback').textContent=absFrom==='done'?'‹ Back to finish':'‹ Back to workout';
   drawAbs(AT.running?AT.endAt-Date.now():AT.left);
 }
 $('#astart').addEventListener('click',()=>{if(AT.done){absReset();show(absFrom);return}AT.running?absPause():absStart()});
-$('#askip').addEventListener('click',()=>{if(!AT.started||AT.done)return;absNext(true);if(AT.running&&!AT.done){clearInterval(AT.iv);AT.iv=setInterval(absTick,200)}renderAbs()});
+$('#askip').addEventListener('click',()=>{if(!AT.started||AT.done)return;absNext(true);if(AT.running&&!AT.done){clearInterval(AT.iv);AT.iv=setInterval(absTick,200)}renderAbs();sayPhase(true)});
 $('#areset').addEventListener('click',()=>{absReset();renderAbs()});
 $('#arest').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;absRest=+b.dataset.r;setPref('absRest',absRest);absReset();renderAbs()});
 $('#aauto').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;absAfter=b.dataset.a;setPref('absAfter',absAfter);renderAbs()});
+$('#avoice').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;hush();absVoice=b.dataset.v;setPref('absVoice',absVoice);renderAbs();say('Voice on')});
 $('#amark').addEventListener('click',()=>{draft.abs=!draft.abs;keep();renderAbs()});
 $('#aback').addEventListener('click',()=>{absPause();show(absFrom)});
 
@@ -1026,7 +1053,7 @@ function applyPrefs(){
   const p=plan.prefs||{},g=k=>p[k]!=null?p[k]:ls(k);
   setAttr('skin',g('skin')||'abyss');setAttr('layout',g('layout')||'');
   unit=g('unit')==='kg'?'kg':'lb';style=g('style')==='plan'?'plan':'failure';
-  absRest=[10,15,20,30].includes(+g('absRest'))?+g('absRest'):15;absAfter=g('absAfter')==='pause'?'pause':'auto';
+  absRest=[10,15,20,30].includes(+g('absRest'))?+g('absRest'):15;absAfter=g('absAfter')==='pause'?'pause':'auto';absVoice=g('absVoice')==='off'?'off':'on';
   for(const k in p)ls(k,p[k]);
 }
 
