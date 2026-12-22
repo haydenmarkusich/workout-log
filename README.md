@@ -12,6 +12,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - One exercise per screen, with large plus and minus buttons for weight and reps, so it can be used mid-set
 - Training days load in one tap (Chest & Bicep, Back & Tricep, Legs & Shoulders by default) and are fully editable in the app: rename, add or delete days, add, reorder or remove exercises
 - Two set styles: 2 sets to failure (default) or 3 sets × 10 reps
+- Change the order of exercises during a workout or in a saved one, and save any workout as your default for that day
 - Drop sets: turn any set into a drop set, before or after logging it, and log each lighter weight
 - Weights fill in from last time, and "last time" results are shown on every exercise
 - Automatic workout timer, plus a field for calories from a smartwatch

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261222194510">
+<meta name="build" content="20261222201640">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -233,7 +233,9 @@ ol.sets li.now b{color:var(--ink)}
 .sumr b{display:block;font-weight:600}
 .sumr em{font-style:normal;color:var(--mute);font-size:15px}
 .sumr em.skip{color:var(--err)}
-.sumr>span:last-child{color:var(--mute);font-size:22px}
+.sumw{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;border-bottom:1px solid var(--line)}
+.sumw .sumr{border-bottom:0}
+.sumw .x{font-size:20px;color:var(--ink)}
 .cardio{margin:10px 0 4px}
 .cardio .sub{margin:0 0 8px}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;align-items:center;background:var(--soft);border-radius:var(--r);padding:8px 8px 8px 16px;margin-bottom:6px}
@@ -371,7 +373,14 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
 :root[data-layout=compact] ol.sets li{align-items:center}
 :root[data-layout=compact] ol.sets .dr{margin-left:8px;min-height:30px;padding:0 8px;font-size:13px}
 :root[data-layout=compact] ol.sets li.ok .dr:not([aria-pressed=true]){color:var(--onacc);border-color:currentColor}
-.pday{background:var(--card);box-shadow:var(--shadow);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.tpw{position:relative;display:grid}
+.tpw .tp{padding-right:72px}
+.tpw .tpe{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:48px}
+:root[data-layout=ledger] .tpw .tp{padding-right:96px}
+:root[data-layout=ledger] .tpw .tpe{right:34px}
+:root[data-layout=compact] .tpw .tp,:root[data-layout=float] .tpw .tp{padding-right:14px;padding-bottom:46px;align-content:start}
+:root[data-layout=compact] .tpw .tpe,:root[data-layout=float] .tpw .tpe{top:auto;bottom:4px;right:auto;left:10px;transform:none}
+.pday{scroll-margin-top:12px;background:var(--card);box-shadow:var(--shadow);border-radius:var(--r);padding:12px;margin-bottom:12px}
 .pday .exh input{font-weight:700;font-size:18px}
 .plist{list-style:none;padding:0;margin:8px 0}
 .plist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;align-items:center;border-bottom:1px solid var(--line)}
@@ -483,7 +492,7 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
       <p class="sug" id="sdn" style="margin:0 0 10px" hidden>Logging a past workout. The timer and new-best alerts are off, and “last time” only looks at workouts before this date.</p>
       <p class="last" id="snote"></p>
       <div class="tpl" id="tpl"></div>
-      <button class="link" id="editp" style="margin:12px 0 0 -6px">Edit days and abs exercises</button>
+      <button class="link" id="editp" style="margin:12px 0 0 -6px">Edit my default workouts and abs</button>
     </div>
 
     <div id="s-ex" hidden>
@@ -511,7 +520,7 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
         <div class="alld" id="alld" hidden><b id="alldt">All sets done</b><span>Add another set or move to the next exercise.</span></div>
         <p class="msg" id="emsg"></p>
         <ol class="sets" id="sets"></ol>
-        <div class="cardf"><button class="link" id="addset">+ Add set</button><button class="link rm" id="rmex">Remove exercise</button></div>
+        <div class="cardf"><button class="link" id="addset">+ Add set</button><button class="link" id="reord">Change order</button><button class="link rm" id="rmex">Remove exercise</button></div>
       </div>
       <div class="nav2"><button class="ghost" id="prev">‹ Prev</button><button class="ghost" id="next">Next ›</button></div>
     </div>
@@ -529,8 +538,10 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
         <label class="f">Notes<input id="notes" placeholder="How did it feel?"></label>
       </div>
       <p class="last" id="durn"></p>
+      <h3 class="sub" id="sumh">Exercises, in the order you did them</h3>
       <div id="sum"></div>
       <button class="link" id="addex2" style="margin:8px 0 0 -6px">+ Add exercise</button>
+      <button class="link" id="mkdef" style="margin-left:-6px;text-align:left" hidden></button>
       <button class="btn big" id="save">Save workout</button>
       <p class="msg" id="msg"></p>
       <button class="link rm" id="discard" style="margin-left:-6px;color:var(--mute)">Discard this workout</button>
@@ -556,7 +567,8 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
     </div>
 
     <div id="s-plan" hidden>
-      <div class="lh"><h2>Edit your days</h2><button class="link" id="pdone">Done</button></div>
+      <div class="lh"><h2>My default workouts</h2><button class="link" id="pdone">Done</button></div>
+      <p class="last">What loads when you pick a day. Your changes only affect you.</p>
       <p class="last" id="psave"></p>
       <div id="pdays"></div>
       <button class="ghost" id="padd">+ Add a day</button>
@@ -779,11 +791,13 @@ function renderStart(){
   const sd=$('#sdate');$('#sdl').hidden=inProg;sd.max=today();if(!sd.value||sd.value>today())sd.value=today();$('#sdn').hidden=inProg||sd.value>=today();
   $('#snote').textContent=!inProg?'':logged?'You’ve logged '+logged+' set'+(logged===1?'':'s')+' in '+(draft.split||'this workout')+'. Switching replaces them, and you can undo.':'Pick the day you want to train.';
   const nd=inProg?-1:nextDay();
-  $('#tpl').innerHTML=plan.days.map((t,i)=>{const c=inProg&&draft.split===t.n,nx=i===nd;return`<button class="tp${c||nx?' cur':''}" data-t="${i}"${c?' aria-current="true"':''}><b>${esc(t.n||'Untitled day')}</b><span>${c?'Current workout · tap to restart it':(nx?'Up next · ':'')+t.ex.length+' exercise'+(t.ex.length===1?'':'s')+' · '+(style==='failure'?'2 sets each to failure':'3 × 10 each')}</span></button>`}).join('')+
+  $('#tpl').innerHTML=plan.days.map((t,i)=>{const c=inProg&&draft.split===t.n,nx=i===nd;return`<div class="tpw"><button class="tp${c||nx?' cur':''}" data-t="${i}"${c?' aria-current="true"':''}><b>${esc(t.n||'Untitled day')}</b><span>${c?'Current workout · tap to restart it':(nx?'Up next · ':'')+t.ex.length+' exercise'+(t.ex.length===1?'':'s')+' · '+(style==='failure'?'2 sets each to failure':'3 × 10 each')}</span></button><button class="link tpe" data-pe="${i}" aria-label="Edit default workout for ${esc(t.n||'Untitled day')}">Edit</button></div>`}).join('')+
     `<button class="tp wide" data-t="c"><b>Custom workout</b><span>Pick exercises yourself</span></button>`+
     (inProg?'':`<button class="tp wide" data-t="cardio"><b>Cardio only</b><span>Treadmill, bike, Stairmaster and more</span></button>`);
 }
 $('#tpl').addEventListener('click',e=>{
+  const pe=e.target.closest('[data-pe]');
+  if(pe){$('#psave').textContent='';show('plan');$(`#pdays [data-d="${pe.dataset.pe}"]`)?.scrollIntoView({block:'start'});return}
   const b=e.target.closest('[data-t]');if(!b)return;
   const old=snapD(),had=old.exercises.length>0;
   draft={...blank(),id:had?old.id:null,date:had?old.date:($('#sdate').value&&$('#sdate').value<=today()?$('#sdate').value:today()),abs:had?old.abs:false,cardio:had?old.cardio||[]:[],notes:had?old.notes:'',startedAt:had?old.startedAt:null,cal:had?old.cal:''};
@@ -921,6 +935,7 @@ $('#abs1').addEventListener('click',()=>openAbs('ex'));
 $('#abs3').addEventListener('click',()=>openAbs('done'));
 $('#abs2').addEventListener('click',toggleAbs);
 
+const exNames=()=>[...new Set(draft.exercises.map(e=>e.name))];
 function renderDone(){
   $('#dt').textContent=draft.id?'Editing '+fmtD(draft.date,{weekday:'short',month:'short',day:'numeric'}):'Finish workout';
   $('#cancel').hidden=!draft.id;
@@ -932,7 +947,11 @@ function renderDone(){
   $('#durn').textContent=draft.past&&!draft.dur?'Past workout: add the length if you remember it.':draft.durEdited?'':draft.startedAt?'Timed from your first set. Saving stops the clock.':'The timer starts when you log your first set.';
   $('#abs2').setAttribute('aria-pressed',!!draft.abs);$('#abs2t').textContent=draft.abs?'Yes':'No';
   renderCardio();
-  $('#sum').innerHTML=draft.exercises.map((e,i)=>{const d=e.sets.filter(s=>s.done);return`<button class="sumr" data-i="${i}"><span><b>${esc(e.name)}</b><em${d.length?'':' class="skip"'}>${d.length?esc(d.map(setTxt).join(', ')+(d.some(s=>s.weight!=='')?' '+draft.unit:'')):'No sets logged, won’t be saved'}</em></span><span>›</span></button>`}).join('');
+  $('#sum').innerHTML=draft.exercises.map((e,i)=>{const d=e.sets.filter(s=>s.done);return`<div class="sumw"><button class="sumr" data-i="${i}"><span><b>${esc(e.name)}</b><em${d.length?'':' class="skip"'}>${d.length?esc(d.map(setTxt).join(', ')+(d.some(s=>s.weight!=='')?' '+draft.unit:'')):'No sets logged, won’t be saved'}</em></span></button><button class="x" data-mv="-1" data-m="${i}" aria-label="Move ${esc(e.name)} earlier"${i?'':' disabled'}>↑</button><button class="x" data-mv="1" data-m="${i}" aria-label="Move ${esc(e.name)} later"${i<draft.exercises.length-1?'':' disabled'}>↓</button></div>`}).join('');
+  $('#sumh').hidden=!draft.exercises.length;
+  const dy=plan.days.find(d=>d.n===draft.split),nl=dy&&exNames();
+  $('#mkdef').hidden=!dy||!nl.length||JSON.stringify(nl)===JSON.stringify(dy.ex);
+  $('#mkdef').textContent='Make this my default for '+draft.split;
 }
 const CARDIO=['Treadmill','Bike','Stairmaster','Elliptical','Rowing machine','Outdoor run','Walk'];
 function renderCardio(){
@@ -953,7 +972,20 @@ $('#cardn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 $('#crows').addEventListener('input',e=>{const r=e.target.closest('[data-c]');if(!r)return;draft.cardio[+r.dataset.c].min=e.target.value.replace(/[^0-9.]/g,'');keep()});
 $('#crows').addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const old=snapD(),[x]=draft.cardio.splice(+b.dataset.cx,1);renderCardio();keep();toast(x.type+' removed',restore(old))});
 const cardioTxt=c=>c.map(x=>x.type+(x.min?' '+x.min+' min':'')).join(', ');
-$('#sum').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;draft.pos=+b.dataset.i;show('ex')});
+$('#mkdef').addEventListener('click',()=>{
+  const dy=plan.days.find(d=>d.n===draft.split);if(!dy)return;
+  const old=JSON.parse(JSON.stringify(plan));dy.ex=exNames();savePlan();renderDone();
+  toast('Saved as your default for '+dy.n,()=>{plan=old;savePlan();renderLog()});
+});
+$('#reord').addEventListener('click',()=>{show('done');$('#sumh').scrollIntoView({block:'start'})});
+$('#sum').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mv]');
+  if(m){
+    const x=draft.exercises,i=+m.dataset.m,j=i+ +m.dataset.mv,at=cur();if(j<0||j>=x.length)return;
+    [x[i],x[j]]=[x[j],x[i]];draft.pos=Math.max(0,x.indexOf(at));renderDone();keep();
+    const f=$(`#sum [data-m="${j}"][data-mv="${m.dataset.mv}"]`);(f.disabled?$(`#sum [data-m="${j}"]:not(:disabled)`):f)?.focus();return;
+  }
+  const b=e.target.closest('[data-i]');if(!b)return;draft.pos=+b.dataset.i;show('ex')});
 $('#date').addEventListener('input',e=>{draft.date=e.target.value||today();if(draft.date<today()&&!draft.past&&!draft.id){draft.past=true;draft.startedAt=null;draft.durEdited=true;$('#dur').value=draft.dur||''}keep()});
 $('#date').max=today();
 $('#notes').addEventListener('input',e=>{draft.notes=e.target.value;keep()});
