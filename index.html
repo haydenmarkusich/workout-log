@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261222193815">
+<meta name="build" content="20261222194510">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -551,7 +551,7 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
       <div class="sl">After each break</div>
       <div class="seg seg2" id="aauto" role="group" aria-label="After each break"></div>
       <div id="avoicew"><div class="sl">Read exercises out loud</div>
-      <div class="seg seg2" id="avoice" role="group" aria-label="Read exercises out loud"></div></div>
+      <div class="seg seg2" id="avoice" role="group" aria-label="Read exercises out loud"></div><p class="last" id="avn" hidden></p></div>
       <button class="link" id="amark" style="margin-left:-6px"></button>
     </div>
 
@@ -1002,33 +1002,57 @@ function absPhases(){const N=plan.abs.length,p=[{t:'ready',n:1,d:5}];for(let i=0
 let PH=absPhases();
 const mmss=x=>Math.floor(x/60)+':'+pad(Math.floor(x%60));
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch{}}
-/* Voice: the first line must be spoken straight from a tap, or iPhones block speech for the rest of the timer. */
+/* Voice: recorded clips in voice.mp3, played through the same audio output as the beeps so both reach the same speaker. CLIPS maps a phrase or exercise to [start, length] in seconds.
+   An exercise without a clip falls back to the phone's own speech, which may come out of the phone instead. */
+const CLIPS={"_first":[0.2,1.41],"_next":[1.79,0.6],"_break":[2.57,1.2],"_last":[3.95,0.76],"_over":[4.89,2.68],"_done":[7.76,1.87],"_on":[9.81,0.73],"inandoutcrunch":[10.72,1.08],"legflutter":[11.97,0.87],"starfishcrunch":[13.02,1.14],"russiantwist":[14.34,0.89],"bicyclecrunch":[15.41,1.15],"toetap":[16.74,0.81],"hipdip":[17.73,0.73],"plank":[18.64,0.51],"hanginglegrais":[19.33,1.06],"cablecrunch":[20.57,0.98],"abwheelrollout":[21.73,1.06],"situp":[22.97,0.47],"deadbug":[23.62,0.61],"crunch":[24.41,0.6],"reversecrunch":[25.19,0.98],"legrais":[26.35,0.67],"lyinglegrais":[27.21,1.0],"flutterkick":[28.39,0.91],"scissorkick":[29.47,0.93],"mountainclimber":[30.58,1.13],"sideplank":[31.89,0.92],"leftsideplank":[32.99,1.15],"rightsideplank":[34.32,1.14],"plankjack":[35.64,0.93],"plankhipdip":[36.75,1.08],"shouldertap":[38.01,1.07],"plankshouldertap":[39.26,1.34],"heeltap":[40.78,0.87],"heeltouch":[41.83,0.87],"toetouch":[42.88,0.82],"vup":[43.88,0.62],"tuckup":[44.69,0.68],"kneetuck":[45.54,0.8],"seatedkneetuck":[46.52,1.18],"hangingkneerais":[47.88,1.02],"kneerais":[49.09,0.73],"hollowhold":[50.0,0.79],"hollowbodyhold":[50.97,1.17],"birddog":[52.31,0.63],"bearcrawl":[53.12,0.69],"bearplank":[53.99,0.72],"superman":[54.89,0.81],"windshieldwiper":[55.88,1.25],"jackknif":[57.31,0.75],"butterflysitup":[58.24,0.96],"butterflycrunch":[59.38,1.13],"obliquecrunch":[60.68,1.0],"sidecrunch":[61.86,0.98],"crossbodycrunch":[63.02,1.27],"longarmcrunch":[64.47,1.13],"verticallegcrunch":[65.79,1.31],"doublecrunch":[67.28,0.9],"boatpos":[68.35,0.76],"lsit":[69.29,0.62],"glutebridg":[70.1,0.71],"woodchop":[70.99,0.65],"sidebend":[71.82,0.8],"legdrop":[72.8,0.86],"reverseplank":[73.85,0.94],"spidermanplank":[74.96,1.21],"highplank":[76.36,0.8],"elbowplank":[77.34,0.95],"forearmplank":[78.47,1.06],"burpe":[79.71,0.64],"highkne":[80.53,0.73],"jumpingjack":[81.44,0.95],"inandout":[82.57,0.75],"bicycl":[83.5,0.8],"penguintap":[84.48,1.03],"declinesitup":[85.69,0.93],"weightedsitup":[86.8,0.82],"weightedcrunch":[87.8,0.96],"toestobar":[88.95,0.82],"medicineballslam":[89.94,1.26],"plankupdown":[91.39,1.03],"commando":[92.6,0.78],"stomachvacuum":[93.56,1.13]};
+const PHRASE={_first:'Get ready. First up,',_next:'Next,',_break:'Break. Next up,',_last:'Last one.',_over:'Break’s over. Tap resume when you’re ready for',_done:'Abs complete. Nice work.',_on:'Voice on'};
+const clipKey=n=>n[0]==='_'?n:n.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/e?s?$/,'');
+const hasClip=n=>Object.hasOwn(CLIPS,clipKey(n));
 const canSay='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-let utt=null,sayT=0;
-function hush(){clearTimeout(sayT);try{if(canSay&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch{}}
-function say(t,wait){
-  if(!canSay||absVoice==='off')return;
-  hush();
-  const go=()=>{try{utt=new SpeechSynthesisUtterance(t);utt.lang='en-US';speechSynthesis.speak(utt)}catch{}};
+let utt=null,sayT=0,sayN=0,voiceBuf=null,voiceLoad=null,voiceSrc=[];
+function openAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}}
+function loadVoice(){
+  return voiceLoad=voiceLoad||(async()=>{
+    try{const r=await fetch('voice.mp3');if(!r.ok)throw 0;const b=await r.arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      voiceBuf=await new Promise((ok,no)=>{new O(1,1,44100).decodeAudioData(b,ok,no)?.catch?.(no)})}
+    catch{voiceLoad=null}
+  })();
+}
+function hush(){
+  sayN++;clearTimeout(sayT);for(const x of voiceSrc)try{x.stop()}catch{}voiceSrc=[];
+  try{if(canSay&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch{}
+}
+function speak(t,vol){if(canSay)try{utt=new SpeechSynthesisUtterance(t);utt.lang='en-US';if(vol!=null)utt.volume=vol;speechSynthesis.speak(utt)}catch{}}
+/* iPhones only allow the phone's speech later on if it was first used straight from a tap. */
+function unlockSpeech(){if(absVoice!=='off'&&(!voiceBuf||!plan.abs.every(hasClip)))speak(' ',0)}
+function say(parts,wait){
+  if(absVoice==='off')return;
+  hush();const n=sayN;
+  const go=async()=>{
+    if(!voiceBuf&&ac)await Promise.race([loadVoice(),new Promise(r=>setTimeout(r,1500))]);
+    if(n!==sayN)return;
+    if(!voiceBuf||!ac||!parts.every(hasClip)){speak(parts.map(p=>PHRASE[p]||p).join(' '));return}
+    try{let t=ac.currentTime+.03;for(const p of parts){const[at,len]=CLIPS[clipKey(p)],x=ac.createBufferSource();x.buffer=voiceBuf;x.connect(ac.destination);x.start(t,at,len+.07);voiceSrc.push(x);t+=len+.1}}catch{}
+  };
   if(wait)sayT=setTimeout(go,wait);else go();
 }
 const absName=n=>plan.abs[n-1]||'Exercise '+n;
 function sayPhase(skipped){
   const x=PH[AT.ph];
-  if(AT.done)return say('Abs complete. Nice work.',700);
-  if(AT.held)return say('Break’s over. Tap resume when you’re ready for '+absName(x.n)+'.',400);
-  if(x.t==='work')return say((x.n===plan.abs.length&&x.n>1?'Last one. ':'')+absName(x.n),400);
-  if(x.t==='rest')return say('Break. Next up, '+absName(x.n),400);
-  if(skipped)say('Next, '+absName(x.n));
+  if(AT.done)return say(['_done'],700);
+  if(AT.held)return say(['_over',absName(x.n)],400);
+  if(x.t==='work')return say([...(x.n===plan.abs.length&&x.n>1?['_last']:[]),absName(x.n)],400);
+  if(x.t==='rest')return say(['_break',absName(x.n)],400);
+  if(skipped)say(['_next',absName(x.n)]);
 }
 function relWake(){try{wl?.release()}catch{}wl=null}
 async function getWake(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
 function absReset(){hush();clearInterval(AT.iv);PH=absPhases();Object.assign(AT,{ph:0,endAt:0,left:PH[0].d*1000,running:false,started:false,done:false,held:false,iv:0,lastSec:-1,said:-1});relWake()}
-function openAbs(from){absFrom=from;if(!AT.started)absReset();show('abs')}
+function openAbs(from){absFrom=from;loadVoice();if(!AT.started)absReset();show('abs')}
 function absStart(){
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}
+  openAudio();unlockSpeech();
   if(AT.done)absReset();
-  if(PH[AT.ph].t==='ready')say('Get ready. First up, '+absName(1));
+  if(PH[AT.ph].t==='ready')say(['_first',absName(1)]);
   AT.running=true;AT.started=true;AT.held=false;AT.endAt=Date.now()+AT.left;
   if(!draft.startedAt&&!draft.past&&draft.exercises.length){draft.startedAt=Date.now();keep()}
   clearInterval(AT.iv);AT.iv=setInterval(absTick,200);getWake();renderAbs();
@@ -1054,7 +1078,7 @@ function absTick(){
   while(rem<=0&&g++<30){absNext(false);renderAbs();if(!AT.running){sayPhase();return}rem=AT.endAt-Date.now()}
   if(AT.ph!==from)sayPhase();
   const sec=Math.ceil(rem/1000);
-  if(sec<=8&&sec>=6&&AT.said!==AT.ph&&PH[AT.ph].t==='work'&&PH[AT.ph+1]?.t==='switch'){AT.said=AT.ph;say('Next, '+absName(PH[AT.ph+1].n))}
+  if(sec<=8&&sec>=6&&AT.said!==AT.ph&&PH[AT.ph].t==='work'&&PH[AT.ph+1]?.t==='switch'){AT.said=AT.ph;say(['_next',absName(PH[AT.ph+1].n)])}
   if(sec>=1&&sec<=3&&sec!==AT.lastSec){AT.lastSec=sec;beep(880,.12)}
   drawAbs(rem);
 }
@@ -1078,7 +1102,7 @@ function renderAbs(){
   $('#areset').hidden=!AT.started;
   $('#arest').innerHTML=[10,15,20,30].map(v=>`<button data-r="${v}" aria-pressed="${v===absRest}"${AT.started&&!AT.done?' disabled':''}>${v} s</button>`).join('');
   $('#aauto').innerHTML=[['auto','Keep going'],['pause','Pause until I tap']].map(([k,l])=>`<button data-a="${k}" aria-pressed="${k===absAfter}">${l}</button>`).join('');
-  $('#avoicew').hidden=!canSay;
+  const nc=absVoice==='off'?[]:plan.abs.filter(n=>!hasClip(n));$('#avn').hidden=!nc.length;$('#avn').textContent='No recorded voice yet for '+nc.join(', ')+', so '+(nc.length===1?'it':'they')+' may play from your phone instead of your speaker.';
   $('#avoice').innerHTML=[['on','Voice on'],['off','Beeps only']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===absVoice}">${l}</button>`).join('');
   $('#amark').textContent=draft.abs?'Abs marked as done · tap to unmark':'Mark abs done without the timer';
   $('#aback').textContent=absFrom==='done'?'‹ Back to finish':'‹ Back to workout';
@@ -1089,7 +1113,7 @@ $('#askip').addEventListener('click',()=>{if(!AT.started||AT.done)return;absNext
 $('#areset').addEventListener('click',()=>{absReset();renderAbs()});
 $('#arest').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;absRest=+b.dataset.r;setPref('absRest',absRest);absReset();renderAbs()});
 $('#aauto').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;absAfter=b.dataset.a;setPref('absAfter',absAfter);renderAbs()});
-$('#avoice').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;hush();absVoice=b.dataset.v;setPref('absVoice',absVoice);renderAbs();say('Voice on')});
+$('#avoice').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;hush();absVoice=b.dataset.v;setPref('absVoice',absVoice);renderAbs();openAudio();unlockSpeech();say(['_on'])});
 $('#amark').addEventListener('click',()=>{draft.abs=!draft.abs;keep();renderAbs()});
 $('#aback').addEventListener('click',()=>{absPause();show(absFrom)});
 
