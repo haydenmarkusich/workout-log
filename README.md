@@ -38,7 +38,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 
 ## How it's built
 
-- **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, and `voice.mp3` holds the recorded exercise names for the abs timer. `photos/` holds the gym photos, all public domain (CC0) from rawpixel. There is no framework, build step or dependency apart from Google Fonts.
+- **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, and `voice.mp3` holds the recorded exercise names for the abs timer. `photos/` holds the gym photos, all public domain (CC0) from rawpixel. `moves/` holds the animated exercise drawings: by [Everkinetic](https://github.com/everkinetic/data), [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (some from Wikimedia Commons under 3.0), with the start and end positions combined, recolored and animated here. The adapted drawings are under the same license. There is no framework, build step or dependency apart from Google Fonts.
 - **Storage.** It runs as a Claude artifact and saves each person's workouts, training days and maxes privately to their account through the artifact runtime's database. Opened anywhere else, it falls back to saving in the browser.
 - **Nothing lost mid-workout.** The workout in progress is saved on every change, so a reload or a locked phone doesn't lose sets.
 - **Accurate timers.** The abs timer counts down from timestamps rather than ticking a counter, so it stays correct when the phone sleeps.
