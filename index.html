@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261224021906">
+<meta name="build" content="20261224022341">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -353,6 +353,10 @@ svg text{font:13px var(--fb);fill:var(--mute)}
 .aph.rest{color:var(--blue)}
 .aring{position:relative;width:min(68vw,260px);margin:10px auto}
 .aring svg{display:block;width:100%;transform:rotate(-90deg)}
+.aart{display:block;width:100%;height:114px;margin:10px 0 0;padding:6px;box-sizing:border-box;object-fit:contain;border-radius:14px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 26%,#161616),#121212 75%)}
+.aart[hidden]{display:none}
+.aart:not([hidden])+.aring{width:min(41vw,170px);margin:8px auto}
+.aart:not([hidden])+.aring .anum{font-size:clamp(40px,12vw,58px)}
 .atr{fill:none;stroke:var(--line);stroke-width:12}
 .apr{fill:none;stroke:var(--acc);stroke-width:12;stroke-linecap:round;stroke-dasharray:565.49}
 .apr.rest{stroke:var(--blue)}
@@ -821,6 +825,7 @@ nav a[aria-current=page] svg{animation:pop .35s ease-out}
       <div class="lh"><h2>Abs</h2><button class="link" id="aback">‹ Back to workout</button></div>
       <div class="card atm">
         <div class="aph" id="aph">Get ready</div>
+        <img class="aart" id="aart" alt="" hidden>
         <div class="aring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" class="atr"/><circle cx="100" cy="100" r="90" class="apr" id="apr"/></svg><div class="anum" id="anum" role="timer" aria-live="off">5</div></div>
         <div class="anext" id="anext"></div>
         <div class="aplan" id="aplan" aria-hidden="true"></div>
@@ -931,7 +936,7 @@ const LIB={
   Shoulders:['Overhead press','Dumbbell shoulder press','Arnold press','Lateral raise','Front raise','Front barbell raise','Rear delt fly','Shrug'],
   Arms:['Barbell curl','Dumbbell curl','Hammer curl','Preacher curl','Reverse curl','Tricep pushdown','Tricep extension','Skull crusher','Overhead tricep extension','Close-grip bench press'],
   Legs:['Squat','Front squat','Leg press','Romanian deadlift','Lunge','Bulgarian split squat','Leg extension','Hamstring curl','Hip thrust','Calf raise'],
-  Core:['Hanging leg raise','Cable crunch','Ab wheel rollout','Russian twist','Sit-up','Dead bug']
+  Core:['Hanging leg raise','Cable crunch','Ab wheel rollout','Russian twist','Sit-up','Dead bug','In and out crunch','Leg flutters','Starfish crunch','Bicycle crunch','Toe taps','Hip dips','Plank']
 };
 const LIBG={};for(const g of GROUPS)for(const n of LIB[g])LIBG[n.toLowerCase()]=g;
 const PRESETS=GROUPS.flatMap(g=>LIB[g]);
@@ -1023,10 +1028,11 @@ const setsTxt=(e,u)=>e.sets.map(setTxt).join(', ')+(e.sets.some(s=>s.weight!=nul
 
 /* ---------- log screens ---------- */
 /* Exercise drawings (moves/*.svg): exact names first, then the first rule that matches, so custom names like "Incline DB press" still get one. No match shows the muscle-group photo. */
-const ARTS={'bench press':'bench-press','incline bench press':'incline-bench-press','dumbbell bench press':'dumbbell-bench-press','incline dumbbell press':'incline-dumbbell-press','crush press':'crush-press','cable fly':'cable-crossover','chest fly':'chest-fly','cable crossover':'cable-crossover','push-up':'push-up','dip':'dip','deadlift':'deadlift','barbell row':'barbell-row','pull-up':'pull-up','chin-up':'chin-up','lat pulldown':'lat-pulldown','straight arm lat pulldown':'straight-arm-pulldown','cable row':'cable-row','dumbbell row':'dumbbell-row','overhead press':'overhead-press','dumbbell shoulder press':'dumbbell-shoulder-press','arnold press':'arnold-press','lateral raise':'lateral-raise','front raise':'front-raise','front barbell raise':'front-raise','rear delt fly':'rear-delt-fly','shrug':'shrug','barbell curl':'barbell-curl','dumbbell curl':'dumbbell-curl','hammer curl':'hammer-curl','preacher curl':'preacher-curl','reverse curl':'reverse-curl','tricep pushdown':'tricep-pushdown','tricep extension':'rope-pushdown','skull crusher':'skull-crusher','overhead tricep extension':'standing-tri-ext','close-grip bench press':'close-grip-bench','squat':'squat','front squat':'front-squat','leg press':'leg-press','romanian deadlift':'romanian-deadlift','lunge':'lunge','bulgarian split squat':'split-squat','leg extension':'leg-extension','hamstring curl':'hamstring-curl','hip thrust':'hip-thrust','calf raise':'calf-raise','cable crunch':'cable-crunch','ab wheel rollout':'ab-rollout','face pull':'face-pull','hanging leg raise':'hanging-leg-raise','russian twist':'russian-twist','sit-up':'sit-up','dead bug':'dead-bug'};
-const ARTR=[[/seated (leg|ham\w*) curl/,'seated-leg-curl'],[/(leg|ham\w*) curl/,'hamstring-curl'],[/leg ext/,'leg-extension'],[/leg press/,'leg-press'],[/split squat/,'split-squat'],[/front squat/,'front-squat'],[/^(back |barbell )?squats?$/,'squat'],[/lunge/,'lunge'],[/\brdl\b|romanian/,'romanian-deadlift'],[/^(barbell |conventional )?dead ?lifts?$/,'deadlift'],[/hip thrust|glute bridge/,'hip-thrust'],[/standing calf|calf raise/,'calf-raise'],[/pec ?deck|machine fly/,'pec-deck'],[/cable (fly|cross)/,'cable-crossover'],[/rear delt|reverse fly/,'rear-delt-fly'],[/(chest|dumbbell|db) fl(y|ies)/,'chest-fly'],[/close.?grip bench/,'close-grip-bench'],[/incline (dumbbell|db)/,'incline-dumbbell-press'],[/incline (barbell |bench )/,'incline-bench-press'],[/(dumbbell|db) bench/,'dumbbell-bench-press'],[/^(flat |barbell )bench/,'bench-press'],[/push.?ups?$/,'push-up'],[/^(chest |tricep )?dips?$/,'dip'],[/straight.?arm/,'straight-arm-pulldown'],[/pull ?down/,'lat-pulldown'],[/pull.?ups?$/,'pull-up'],[/chin.?ups?$/,'chin-up'],[/(cable|seated) row/,'cable-row'],[/(dumbbell|db|one.?arm) row/,'dumbbell-row'],[/(barbell|bent.?over) row/,'barbell-row'],[/upright row/,'upright-row'],[/arnold/,'arnold-press'],[/(dumbbell|db) shoulder/,'dumbbell-shoulder-press'],[/military|overhead press|barbell shoulder/,'overhead-press'],[/(lateral|side) raise/,'lateral-raise'],[/front (barbell |dumbbell )?raise/,'front-raise'],[/shrug/,'shrug'],[/hammer/,'hammer-curl'],[/preacher/,'preacher-curl'],[/reverse (barbell |dumbbell )?curl/,'reverse-curl'],[/(dumbbell|db) (bicep )?curl/,'dumbbell-curl'],[/(barbell|bar|bicep) curl/,'barbell-curl'],[/skull/,'skull-crusher'],[/overhead (tri|ext)/,'standing-tri-ext'],[/rope (push|press)/,'rope-pushdown'],[/(push|press) ?down/,'tricep-pushdown'],[/rollout|ab wheel/,'ab-rollout'],[/cable crunch/,'cable-crunch'],[/bicycle/,'bicycle'],[/^crunch(es)?$/,'crunch'],[/face ?pull/,'face-pull'],[/hanging (leg|knee)/,'hanging-leg-raise'],[/russian/,'russian-twist'],[/^(weighted )?sit.?ups?$/,'sit-up'],[/dead ?bug/,'dead-bug'],[/^(lying )?leg raises?$/,'leg-raise']];
+const ARTS={'bench press':'bench-press','incline bench press':'incline-bench-press','dumbbell bench press':'dumbbell-bench-press','incline dumbbell press':'incline-dumbbell-press','crush press':'crush-press','cable fly':'cable-crossover','chest fly':'chest-fly','cable crossover':'cable-crossover','push-up':'push-up','dip':'dip','deadlift':'deadlift','barbell row':'barbell-row','pull-up':'pull-up','chin-up':'chin-up','lat pulldown':'lat-pulldown','straight arm lat pulldown':'straight-arm-pulldown','cable row':'cable-row','dumbbell row':'dumbbell-row','overhead press':'overhead-press','dumbbell shoulder press':'dumbbell-shoulder-press','arnold press':'arnold-press','lateral raise':'lateral-raise','front raise':'front-raise','front barbell raise':'front-raise','rear delt fly':'rear-delt-fly','shrug':'shrug','barbell curl':'barbell-curl','dumbbell curl':'dumbbell-curl','hammer curl':'hammer-curl','preacher curl':'preacher-curl','reverse curl':'reverse-curl','tricep pushdown':'tricep-pushdown','tricep extension':'rope-pushdown','skull crusher':'skull-crusher','overhead tricep extension':'standing-tri-ext','close-grip bench press':'close-grip-bench','squat':'squat','front squat':'front-squat','leg press':'leg-press','romanian deadlift':'romanian-deadlift','lunge':'lunge','bulgarian split squat':'split-squat','leg extension':'leg-extension','hamstring curl':'hamstring-curl','hip thrust':'hip-thrust','calf raise':'calf-raise','cable crunch':'cable-crunch','ab wheel rollout':'ab-rollout','face pull':'face-pull','hanging leg raise':'hanging-leg-raise','russian twist':'russian-twist','sit-up':'sit-up','dead bug':'dead-bug','in and out crunch':'in-and-out-crunch','leg flutters':'leg-flutters','starfish crunch':'starfish-crunch','bicycle crunch':'bicycle','toe taps':'toe-taps','hip dips':'hip-dips','plank':'plank'};
+const ARTR=[[/seated (leg|ham\w*) curl/,'seated-leg-curl'],[/(leg|ham\w*) curl/,'hamstring-curl'],[/leg ext/,'leg-extension'],[/leg press/,'leg-press'],[/split squat/,'split-squat'],[/front squat/,'front-squat'],[/^(back |barbell )?squats?$/,'squat'],[/lunge/,'lunge'],[/\brdl\b|romanian/,'romanian-deadlift'],[/^(barbell |conventional )?dead ?lifts?$/,'deadlift'],[/hip thrust|glute bridge/,'hip-thrust'],[/standing calf|calf raise/,'calf-raise'],[/pec ?deck|machine fly/,'pec-deck'],[/cable (fly|cross)/,'cable-crossover'],[/rear delt|reverse fly/,'rear-delt-fly'],[/(chest|dumbbell|db) fl(y|ies)/,'chest-fly'],[/close.?grip bench/,'close-grip-bench'],[/incline (dumbbell|db)/,'incline-dumbbell-press'],[/incline (barbell |bench )/,'incline-bench-press'],[/(dumbbell|db) bench/,'dumbbell-bench-press'],[/^(flat |barbell )bench/,'bench-press'],[/push.?ups?$/,'push-up'],[/^(chest |tricep )?dips?$/,'dip'],[/straight.?arm/,'straight-arm-pulldown'],[/pull ?down/,'lat-pulldown'],[/pull.?ups?$/,'pull-up'],[/chin.?ups?$/,'chin-up'],[/(cable|seated) row/,'cable-row'],[/(dumbbell|db|one.?arm) row/,'dumbbell-row'],[/(barbell|bent.?over) row/,'barbell-row'],[/upright row/,'upright-row'],[/arnold/,'arnold-press'],[/(dumbbell|db) shoulder/,'dumbbell-shoulder-press'],[/military|overhead press|barbell shoulder/,'overhead-press'],[/(lateral|side) raise/,'lateral-raise'],[/front (barbell |dumbbell )?raise/,'front-raise'],[/shrug/,'shrug'],[/hammer/,'hammer-curl'],[/preacher/,'preacher-curl'],[/reverse (barbell |dumbbell )?curl/,'reverse-curl'],[/(dumbbell|db) (bicep )?curl/,'dumbbell-curl'],[/(barbell|bar|bicep) curl/,'barbell-curl'],[/skull/,'skull-crusher'],[/overhead (tri|ext)/,'standing-tri-ext'],[/rope (push|press)/,'rope-pushdown'],[/(push|press) ?down/,'tricep-pushdown'],[/rollout|ab wheel/,'ab-rollout'],[/cable crunch/,'cable-crunch'],[/bicycle/,'bicycle'],[/^ins?.(and|&|n).outs?/,'in-and-out-crunch'],[/flutter/,'leg-flutters'],[/starfish/,'starfish-crunch'],[/toe taps?$/,'toe-taps'],[/hip dips?$|side plank/,'hip-dips'],[/^(high |forearm )?planks?$/,'plank'],[/^crunch(es)?$/,'crunch'],[/face ?pull/,'face-pull'],[/hanging (leg|knee)/,'hanging-leg-raise'],[/russian/,'russian-twist'],[/^(weighted )?sit.?ups?$/,'sit-up'],[/dead ?bug/,'dead-bug'],[/^(lying )?leg raises?$/,'leg-raise']];
 function artOf(name){const n=name.trim().toLowerCase().replace(/\s+/g,' '),f=Object.hasOwn(ARTS,n)?ARTS[n]:ARTR.find(x=>x[0].test(n))?.[1];return f?'moves/'+f+'.svg':''}
 const PPOS={Arms:'50% 80%',Legs:'45% 60%'};
+const repW=n=>/plank/i.test(n)?'Seconds':'Reps';
 const photo=g=>`--ph:url(photos/${GROUPS.includes(g)?g.toLowerCase():g==='Cardio'?'cardio':'custom'}.jpg);--pp:${PPOS[g]||'center'}`;
 const photoOf=ex=>photo(ex.map(e=>groupOf(e)).find(g=>GROUPS.includes(g)));
 /* Days that train two muscle groups show both photos, split on a diagonal. The back photo already shows arms. */
@@ -1181,8 +1187,8 @@ function renderEx(){
   if(dp){
     const c=(e.sets[dp.j].drops||[]).length+1;
     $('#dropt').textContent='Set '+(dp.j+1)+', drop '+c+': lower the weight and keep going';
-    $('#sw').value=dp.weight;$('#sr').value=dp.reps;$('#sr').placeholder='0';$('#rl').textContent='Reps';$('#logset').textContent='Log drop '+c;
-  }else if(k>=0){$('#sw').value=e.sets[k].weight??'';$('#sr').value=e.sets[k].reps??'';const lr=lastReps(e.name,k);$('#sr').placeholder=lr||'0';$('#rl').textContent=(style==='failure'?'Reps to failure':'Reps')+(lr?' · last time '+lr:'');$('#logset').textContent='Log set '+(k+1)+' of '+e.sets.length}
+    $('#sw').value=dp.weight;$('#sr').value=dp.reps;$('#sr').placeholder='0';$('#rl').textContent=repW(e.name);$('#logset').textContent='Log drop '+c;
+  }else if(k>=0){$('#sw').value=e.sets[k].weight??'';$('#sr').value=e.sets[k].reps??'';const lr=lastReps(e.name,k);$('#sr').placeholder=lr||'0';$('#rl').textContent=repW(e.name)+(style==='failure'?' to failure':'')+(lr?' · last time '+lr:'');$('#logset').textContent='Log set '+(k+1)+' of '+e.sets.length}
   else $('#alldt').textContent='All '+e.sets.length+' set'+(e.sets.length===1?'':'s')+' done';
   $('#emsg').textContent='';
   renderSets();
@@ -1331,6 +1337,8 @@ function renderPicker(){
   $('#gchips').innerHTML=GROUPS.map(g=>`<button class="chip" aria-pressed="${g===pickG}" data-g="${g}">${g}</button>`).join('');
   const used=new Set(draft.exercises.map(e=>e.name.trim().toLowerCase()));
   const custom=names().filter(n=>!LIBG[n.toLowerCase()]&&groupOf({name:n})===pickG);
+  /* anything someone added to their own ab timer is offered under Core too */
+  if(pickG==='Core')for(const n of plan.abs)if(!LIBG[n.toLowerCase()]&&!custom.some(x=>x.toLowerCase()===n.toLowerCase()))custom.push(n);
   $('#gex').innerHTML=[...LIB[pickG],...custom].map(n=>`<button class="pick${used.has(n.toLowerCase())?' used':''}" data-n="${esc(n)}">${artOf(n)?`<img class="pka" src="${artOf(n)}" alt="" loading="lazy">`:''}<span>${esc(n)}</span></button>`).join('');
   $('#cn').placeholder='Or type a custom '+pickG.toLowerCase()+' exercise';
 }
@@ -1449,6 +1457,8 @@ function renderAbs(){
   $('#aph').className='aph'+(x&&x.t==='rest'&&!AT.done?' rest':'');
   $('#apr').setAttribute('class','apr'+(x&&x.t!=='work'&&!AT.done?' rest':''));
   $('#anext').textContent=AT.done?'Marked as done for this workout.':AT.held?'Break’s over. Tap Resume when you’re ready for '+nm(x.n)+'.':x.t==='work'?'Exercise '+x.n+' of '+plan.abs.length+' · '+(!nx?'last one!':nx.t==='rest'?'then a '+nx.d+' s break':'next: '+nm(nx.n)):'Up next: '+nm(x.n);
+  /* during a break or a change this is already the next exercise */
+  const ar=AT.done?'':artOf(nm(x.n)),ai=$('#aart');ai.hidden=!ar;if(ar&&ai.getAttribute('src')!==ar){ai.src=ar;anim(ai,[{opacity:0},{opacity:1}],{duration:300})}
   $('#aplan').innerHTML=PH.map((p,i)=>p.t==='ready'||p.t==='switch'?'':`<i class="${p.t==='rest'?'r':''}${i<AT.ph||AT.done?' d':i===AT.ph?' c':''}" style="flex:${p.d}"></i>`).join('');
   const b=$('#astart');b.textContent=AT.done?'Back to workout':AT.running?'Pause':AT.started?'Resume':'Start';
   $('#askip').disabled=!AT.started||AT.done;
