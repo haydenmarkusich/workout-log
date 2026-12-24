@@ -14,6 +14,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Two set styles: 2 sets to failure (default) or 3 sets × 10 reps
 - Change the order of exercises during a workout or in a saved one, and save any workout as your default for that day
 - Drop sets: turn any set into a drop set, before or after logging it, and log each lighter weight
+- Exit a workout at any time; if anything is logged it asks first, and either way you can undo
 - Weights fill in from last time, and "last time" results are shown on every exercise
 - Automatic workout timer, plus a field for calories from a smartwatch
 

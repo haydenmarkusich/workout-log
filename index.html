@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261224044701">
+<meta name="build" content="20261224182729">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -195,7 +195,7 @@ h3.sub{font-size:20px;margin:18px 0 8px}
 .wtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .wtop .chipb{padding:0 12px;flex:none}
 .wtop .link{flex:none;padding:0 4px}
-@media(max-width:430px){.wtop{flex-wrap:wrap;row-gap:6px}.wtop .wtb{flex:1 1 100%}.wtop .link{margin-left:auto}}
+@media(max-width:430px){.wtop{flex-wrap:wrap;row-gap:6px}.wtop .wtb{flex:1 1 70%}.wtop .link{margin-left:auto}}
 .wtb{flex:1;text-align:left;background:none;color:var(--ink);padding:2px 0;display:grid;justify-items:start}
 .wtb b{font:800 22px/1.1 var(--fh)}
 .wtb b i{font-style:normal;color:var(--blue);font-size:16px}
@@ -454,6 +454,11 @@ ol.sets .dr[aria-pressed=true]{background:var(--blue);border-color:var(--blue);c
 .sk b{display:block;font:800 20px/1.1 var(--fh)}
 .sk small{color:var(--mute);font-size:14px}
 .sheetc .lh{margin-bottom:4px}
+#exitq h2{font-size:26px;margin:4px 0 8px}
+#exitq p{margin:0 0 18px;color:var(--mute)}
+#exitq .big{width:100%;margin:0 0 10px}
+.exity{color:var(--err)}
+#exit{color:var(--mute)}
 .sheetc .last{margin-top:18px}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 10px}
 .lk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 8px}
@@ -772,6 +777,7 @@ nav a[aria-current=page] svg{animation:pop .35s ease-out}
     <div id="s-ex" hidden>
       <div class="wtop">
         <button class="wtb" id="wtb" aria-label="Change workout day"><b><span id="wt">Workout</span> <i>▾</i></b><span id="wc"></span></button>
+        <button class="link rm" id="exit">Exit</button>
         <button class="chipb" id="abs1" aria-pressed="false">Abs</button>
         <button class="chipb" id="card1" aria-pressed="false">Cardio</button>
         <button class="link" id="tofin">Finish</button>
@@ -912,6 +918,7 @@ nav a[aria-current=page] svg{animation:pop .35s ease-out}
   <a href="#prs" data-v="prs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8V9a4 4 0 0 1-8 0V4.5ZM8 6.5H5.5A2.5 2.5 0 0 0 8 10.5M16 6.5h2.5A2.5 2.5 0 0 1 16 10.5M12 13v4M8.5 19.5h7"/></svg><span>PRs</span></a>
 </div></nav>
 <datalist id="names"></datalist>
+<div class="sheet" id="exitq" hidden><div class="sheetc wrap" role="alertdialog" aria-modal="true" aria-labelledby="exith" aria-describedby="exitp"><h2 id="exith"></h2><p id="exitp"></p><button class="btn big" id="exitno">Keep going</button><button class="ghost big exity" id="exityes"></button></div></div>
 <div class="sheet" id="sheet" hidden><div class="sheetc wrap" role="dialog" aria-label="Choose a look"><div class="grab" aria-hidden="true"></div><div class="lh"><h2>Look</h2><button class="link" id="sdone">Done</button></div><div class="lk-h"><h3>Layout</h3></div><div id="lays" class="lyg"></div><div class="lk-h"><h3>Color</h3><span id="skn"></span></div><div id="skins"></div><p class="last">Changing the look never touches your workouts.</p>
     <p class="cred">Exercise drawings by <a href="https://github.com/everkinetic/data">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>, recolored, animated and in a few cases combined. Photos from rawpixel, WordPress Photos and Wikimedia Commons, public domain. Legs photo by <a href="https://www.flickr.com/photos/nenadstojkovic/48937505313">Nenad Stojkovic</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped and made black and white.</p></div></div>
 <div class="upd" id="upd" hidden role="status"><span>A new version of the app is ready</span><button id="updb">Update</button></div>
@@ -1317,7 +1324,37 @@ $('#notes').addEventListener('input',e=>{draft.notes=e.target.value;keep()});
 $('#dur').addEventListener('input',e=>{draft.dur=e.target.value.trim();draft.durEdited=true;$('#durn').textContent='';keep()});
 $('#cal').addEventListener('input',e=>{draft.cal=e.target.value.trim();keep()});
 $('#addex2').addEventListener('click',()=>{pickFrom='done';show('pick')});
-$('#discard').addEventListener('click',()=>{const old=snapD();draft=blank();$('#sdate').value=today();renderLog();keep();toast('Workout discarded',restore(old))});
+/* Leaving a workout: straight out if nothing is logged, otherwise ask first. Undo is offered either way. */
+function logged(){
+  const n=draft.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0),o=[];
+  if(n)o.push(n+' set'+(n===1?'':'s'));
+  if(draft.abs)o.push('abs');
+  if((draft.cardio||[]).some(c=>c.min))o.push('cardio');
+  if(draft.notes?.trim())o.push('notes');
+  if(draft.cal)o.push('calories');
+  return o;
+}
+let exitFrom=null;
+function leave(){
+  const old=snapD(),ed=!!draft.id;closeExit();absPause();absReset();
+  draft=blank();$('#sdate').value=today();renderLog();keep();$('main').scrollTo(0,0);
+  if(ed)location.hash='history';else enter($('#s-start'));
+  toast(ed?'Changes not saved':'Workout discarded',()=>{restore(old)();location.hash='log'});
+}
+function askExit(){
+  const l=logged();if(!l.length&&!draft.id){leave();return}
+  $('#exith').textContent=draft.id?'Leave without saving?':'Exit this workout?';
+  $('#exitp').textContent=draft.id?'Any changes you made will be lost. The saved workout stays as it was.':'You’ve logged '+(l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0])+'. Exiting won’t save '+(l.length===1&&l[0]==='1 set'?'it.':'them.');
+  $('#exityes').textContent=draft.id?'Leave without saving':'Exit and discard';
+  exitFrom=document.activeElement;$('#exitq').hidden=false;$('#exitno').focus({preventScroll:true});
+}
+function closeExit(){if($('#exitq').hidden)return;$('#exitq').hidden=true;exitFrom?.focus?.({preventScroll:true})}
+$('#exit').addEventListener('click',askExit);
+$('#discard').addEventListener('click',askExit);
+$('#exityes').addEventListener('click',leave);
+$('#exitno').addEventListener('click',closeExit);
+$('#exitq').addEventListener('click',e=>{if(e.target===$('#exitq'))closeExit()});
+$('#exitq').addEventListener('keydown',e=>{if(e.key==='Escape')closeExit();if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('#exitno')?$('#exityes'):$('#exitno')).focus()}});
 $('#cancel').addEventListener('click',()=>{draft=blank();renderLog();keep();location.hash='history'});
 $('#save').addEventListener('click',async()=>{
   const ex=draft.exercises.map(e=>({name:e.name.trim(),group:groupOf(e),sets:e.sets.filter(s=>s.done).map(s=>({weight:String(s.weight??'').trim()===''?null:num(s.weight),reps:Math.round(num(s.reps)||0),...(s.drops?.length?{drops:s.drops.map(d=>({weight:num(d.weight),reps:Math.round(num(d.reps)||0)})).filter(d=>d.reps>0)}:{})})).filter(s=>s.reps>0)})).filter(e=>e.name&&e.sets.length);
