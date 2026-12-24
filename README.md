@@ -15,17 +15,24 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Change the order of exercises during a workout or in a saved one, and save any workout as your default for that day
 - Drop sets: turn any set into a drop set, before or after logging it, and log each lighter weight
 - Supersets: link two exercises and logging a set jumps to the other one, resting only after both
-- Rest timer that starts when you log a set, beeps and says what's next ("Next set" or the next exercise), and stays correct if the phone locks
+- Rest timer that starts when you log a set, beeps when it's over, and stays correct if the phone locks; each exercise can have its own rest time
 - Mark a set as easy, hard or failure; the marks shape the next weight suggestion
 - Plate calculator that draws what to load on each side of the bar, with warm-up sets worked out from your weight
 - Swap an exercise mid-workout when a machine is taken; sets already logged are kept
 - Notes that stick to an exercise, such as seat height or grip
 - Search across every exercise when adding one
+- Form tips for every exercise that has a drawing: what to do and what to watch out for
+- Hold timer for planks, wall sits and other timed holds
+- Cardio with time, distance and pace
+- Share a training day as a link that others can add to their own app
 - Exit a workout at any time; if anything is logged it asks first, and either way you can undo
 - Weights fill in from last time, and "last time" results are shown on every exercise
 - Automatic workout timer, plus a field for calories from a smartwatch
 
 **Getting stronger**
+- Five ready-made programs that set up your days, sets and reps and say what each week is for; your own days come back when you stop
+- Stuck lift alerts: when a lift hasn't moved for weeks, it offers ways to get past it
+- Weekly sets per muscle against targets you can change
 - Progressive overload: when you hit your rep goal at a weight, the next session suggests and pre-fills a heavier weight, a bigger jump if every set was marked easy, and a lighter one after failing below the goal twice
 - Easy weeks: after 6, 7 or 8 weeks of training in a row (8 by default) it offers a lighter week, then picks up where you left off
 - Strength goals with an optional date, a goal line on the chart, and an estimate of when you'll get there
@@ -34,10 +41,13 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - PRs tab with heaviest set, estimated one-rep max, and tested one-rep maxes you can enter by hand
 - Weekly goal with a streak, and milestones for workouts, sets, weight lifted and streaks
 - Progress overview: this week against last week, a front-and-back muscle map of the last 7 days, and weight lifted per week
+- Cardio charts for time, distance and pace, with best times
 - Progress charts per exercise for weight, reps, estimated max or volume, and an overview of how much every lift has changed
 
-**Abs interval timer**
-- 8 named exercises, 30 seconds each, a 3-second "get in position" buffer, and a break after every two
+**Abs, warm-ups and stretches**
+- Abs interval timer: 8 named exercises, 30 seconds each by default, a 3-second "get in position" buffer, and a break after every two
+- More ab routines to pick from, your own ones, and your own work time
+- Guided warm-ups and stretches matched to the muscles of the day, with a short how-to for each move, read out loud like the abs timer
 - Break length of 10 to 30 seconds, and a choice to keep going or pause after each break
 - Reads the next exercise out loud so you don't have to look at your phone (can be turned off)
 - An animated drawing of the current exercise, or the next one during a break
@@ -45,7 +55,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 
 **Everything else**
 - Month calendar of training days; tap an empty day to log a workout you missed
-- Share any workout as a picture
+- Share any workout as a picture, and a monthly or yearly recap too
 - Backup and restore as a file (restoring only adds what is missing), and a spreadsheet export
 - Opens and logs without a connection on the GitHub Pages copy
 - History with search, muscle-group filters, edit, repeat and delete with undo
@@ -55,12 +65,12 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Twenty-five color schemes, which can follow the phone's light or dark mode, and eight layouts built on photos: Pro, Reel with swipeable cards, Poster with huge type, Glass with the photo behind everything, Slim with small thumbnails, Tiles with everything in rounded blocks, Scoreboard with giant lit numbers, Magazine with serif headlines
 
 **Only in the Claude artifact**
-- Coach: Claude reads your logged training and answers questions about it, using your own Claude account and only when you tap
+- Coach: Claude reads your logged training and answers questions about it, using your own Claude account and only when you tap. It can also build your next workout from it, for the time you have
 - Friends leaderboard: opt in with a nickname to compare days trained, streaks and weight lifted. It works for people invited to edit the artifact and members of the owner's Claude organization
 
 ## How it's built
 
-- **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, `voice.mp3` holds the recorded exercise names for the abs timer, and `voice-lifts.mp3` holds the ones for the rest timer. `photos/` holds the gym photos, in the public domain, from rawpixel, [WordPress Photos](https://wordpress.org/photos/photo/151654b0ae/) (shoulders) and Wikimedia Commons ([chest](https://commons.wikimedia.org/wiki/File:Bench_press,_deadlift_competition_strengthens_bonds,_muscles_(4112612).jpg), [arms](https://commons.wikimedia.org/wiki/File:BicepsFromSIte.jpg)). The legs photo is by [Nenad Stojkovic](https://www.flickr.com/photos/nenadstojkovic/48937505313), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and made black and white. `moves/` holds the animated exercise drawings: by [Everkinetic](https://github.com/everkinetic/data), [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (some from Wikimedia Commons under 3.0), with the start and end positions combined, recolored and animated (face pull, hanging leg raise, Russian twist, sit-up, dead bug, in and out crunch, leg flutters, starfish crunch, toe taps, hip dips and plank are assembled from parts of several Everkinetic drawings) here. The adapted drawings are under the same license. There is no framework, build step or dependency apart from Google Fonts.
+- **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, `voice.mp3` holds the recorded exercise names for the abs timer, and `voice-warm.mp3` holds the ones for warm-ups and stretches. `photos/` holds the gym photos, in the public domain, from rawpixel, [WordPress Photos](https://wordpress.org/photos/photo/151654b0ae/) (shoulders) and Wikimedia Commons ([chest](https://commons.wikimedia.org/wiki/File:Bench_press,_deadlift_competition_strengthens_bonds,_muscles_(4112612).jpg), [arms](https://commons.wikimedia.org/wiki/File:BicepsFromSIte.jpg)). The legs photo is by [Nenad Stojkovic](https://www.flickr.com/photos/nenadstojkovic/48937505313), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and made black and white. `moves/` holds the animated exercise drawings: by [Everkinetic](https://github.com/everkinetic/data), [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (some from Wikimedia Commons under 3.0), with the start and end positions combined, recolored and animated (face pull, hanging leg raise, Russian twist, sit-up, dead bug, in and out crunch, leg flutters, starfish crunch, toe taps, hip dips and plank are assembled from parts of several Everkinetic drawings) here. The adapted drawings are under the same license. There is no framework, build step or dependency apart from Google Fonts.
 - **Storage.** It runs as a Claude artifact and saves each person's workouts, training days and maxes privately to their account through the artifact runtime's database. Opened anywhere else, it falls back to saving in the browser.
 - **Offline.** `sw.js` keeps a copy of the app for the GitHub Pages version. The page is always fetched from the network first, so updates are never held back.
 - **Nothing lost mid-workout.** The workout in progress is saved on every change, so a reload or a locked phone doesn't lose sets.
