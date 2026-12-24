@@ -33,11 +33,12 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - History with search, muscle-group filters, edit, repeat and delete with undo
 - Suggests which day is up next based on the last workout
 - lb or kg, converted correctly across workouts logged in either
-- Fifteen color schemes and six layouts (classic, compact, floating, a large-button gym mode, a clean Studio look with tab icons, and a table-style Ledger)
+- A photo-led design with motion throughout and a workout-complete summary; animations switch off when the phone is set to reduce motion
+- Sixteen color schemes and seven layouts (Pro, classic, compact, floating, a large-button gym mode, a clean Studio look with tab icons, and a table-style Ledger)
 
 ## How it's built
 
-- **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, and `voice.mp3` holds the recorded exercise names for the abs timer. There is no framework, build step or dependency apart from Google Fonts.
+- **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, and `voice.mp3` holds the recorded exercise names for the abs timer. `photos/` holds the gym photos, all public domain (CC0) from rawpixel. There is no framework, build step or dependency apart from Google Fonts.
 - **Storage.** It runs as a Claude artifact and saves each person's workouts, training days and maxes privately to their account through the artifact runtime's database. Opened anywhere else, it falls back to saving in the browser.
 - **Nothing lost mid-workout.** The workout in progress is saved on every change, so a reload or a locked phone doesn't lose sets.
 - **Accurate timers.** The abs timer counts down from timestamps rather than ticking a counter, so it stays correct when the phone sleeps.
