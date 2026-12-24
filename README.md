@@ -14,6 +14,11 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Two set styles: 2 sets to failure (default) or 3 sets × 10 reps
 - Change the order of exercises during a workout or in a saved one, and save any workout as your default for that day
 - Drop sets: turn any set into a drop set, before or after logging it, and log each lighter weight
+- Rest timer that starts when you log a set, beeps when it's time to go again, and stays correct if the phone locks
+- Plate calculator that draws what to load on each side of the bar, with warm-up sets worked out from your weight
+- Swap an exercise mid-workout when a machine is taken; sets already logged are kept
+- Notes that stick to an exercise, such as seat height or grip
+- Search across every exercise when adding one
 - Exit a workout at any time; if anything is logged it asks first, and either way you can undo
 - Weights fill in from last time, and "last time" results are shown on every exercise
 - Automatic workout timer, plus a field for calories from a smartwatch
@@ -22,6 +27,8 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Progressive overload: when you hit your rep goal at a weight, the next session suggests and pre-fills a heavier weight
 - Live personal records: logging a set that beats your heaviest weight, best reps at a weight, or best estimated max shows "New best!" immediately
 - PRs tab with heaviest set, estimated one-rep max, and tested one-rep maxes you can enter by hand
+- Weekly goal with a streak, and milestones for workouts, sets, weight lifted and streaks
+- Progress overview: this week against last week, a front-and-back muscle map of the last 7 days, and weight lifted per week
 - Progress charts per exercise for weight, reps, estimated max or volume, and an overview of how much every lift has changed
 
 **Abs interval timer**
@@ -32,16 +39,21 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Beeps for the last three seconds and at every change; finishing marks abs as done for that workout
 
 **Everything else**
+- Month calendar of training days; tap an empty day to log a workout you missed
+- Share any workout as a picture
+- Backup and restore as a file (restoring only adds what is missing), and a spreadsheet export
+- Opens and logs without a connection on the GitHub Pages copy
 - History with search, muscle-group filters, edit, repeat and delete with undo
 - Suggests which day is up next based on the last workout
 - lb or kg, converted correctly across workouts logged in either
 - A photo-led design with motion throughout and a workout-complete summary; animations switch off when the phone is set to reduce motion
-- Twenty color schemes and eleven layouts: five built on photos (Pro, Reel with swipeable cards, Poster with huge type, Glass with the photo behind everything, Slim with small thumbnails) and six without (classic, compact, floating, a large-button gym mode, a clean Studio look with tab icons, and a table-style Ledger)
+- Twenty-five color schemes and fourteen layouts: eight built on photos (Pro, Reel with swipeable cards, Poster with huge type, Glass with the photo behind everything, Slim with small thumbnails, Tiles with everything in rounded blocks, Scoreboard with giant lit numbers, Magazine with serif headlines) and six without (classic, compact, floating, a large-button gym mode, a clean Studio look with tab icons, and a table-style Ledger)
 
 ## How it's built
 
 - **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, and `voice.mp3` holds the recorded exercise names for the abs timer. `photos/` holds the gym photos, in the public domain, from rawpixel, [WordPress Photos](https://wordpress.org/photos/photo/151654b0ae/) (shoulders) and Wikimedia Commons ([chest](https://commons.wikimedia.org/wiki/File:Bench_press,_deadlift_competition_strengthens_bonds,_muscles_(4112612).jpg), [arms](https://commons.wikimedia.org/wiki/File:BicepsFromSIte.jpg)). The legs photo is by [Nenad Stojkovic](https://www.flickr.com/photos/nenadstojkovic/48937505313), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and made black and white. `moves/` holds the animated exercise drawings: by [Everkinetic](https://github.com/everkinetic/data), [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (some from Wikimedia Commons under 3.0), with the start and end positions combined, recolored and animated (face pull, hanging leg raise, Russian twist, sit-up, dead bug, in and out crunch, leg flutters, starfish crunch, toe taps, hip dips and plank are assembled from parts of several Everkinetic drawings) here. The adapted drawings are under the same license. There is no framework, build step or dependency apart from Google Fonts.
 - **Storage.** It runs as a Claude artifact and saves each person's workouts, training days and maxes privately to their account through the artifact runtime's database. Opened anywhere else, it falls back to saving in the browser.
+- **Offline.** `sw.js` keeps a copy of the app for the GitHub Pages version. The page is always fetched from the network first, so updates are never held back.
 - **Nothing lost mid-workout.** The workout in progress is saved on every change, so a reload or a locked phone doesn't lose sets.
 - **Accurate timers.** The abs timer counts down from timestamps rather than ticking a counter, so it stays correct when the phone sleeps.
 - **Estimated one-rep max** uses the Epley formula: weight × (1 + reps / 30).
@@ -55,5 +67,3 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 ## What's next
 
 - A native iPhone app that reads workout time and calories from Apple Watch through HealthKit
-- A rest timer between sets
-- Export and backup of workout history
