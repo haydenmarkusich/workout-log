@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261225013353">
+<meta name="build" content="20261225015552">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1383,11 +1383,11 @@ const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('wl
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
 const GROUPS=['Chest','Back','Shoulders','Arms','Legs','Core'];
 const LIB={
-  Chest:['Bench press','Incline bench press','Dumbbell bench press','Incline dumbbell press','Crush press','Cable fly','Chest fly','Cable crossover','Pec deck','Push-up','Dip'],
-  Back:['Deadlift','Barbell row','Pull-up','Chin-up','Lat pulldown','Straight arm lat pulldown','Cable row','Dumbbell row','Face pull'],
-  Shoulders:['Overhead press','Dumbbell shoulder press','Arnold press','Lateral raise','Front raise','Front barbell raise','Rear delt fly','Upright row','Shrug'],
-  Arms:['Barbell curl','Dumbbell curl','Hammer curl','Preacher curl','Reverse curl','Tricep pushdown','Tricep extension','Skull crusher','Overhead tricep extension','Close-grip bench press'],
-  Legs:['Squat','Front squat','Leg press','Romanian deadlift','Lunge','Bulgarian split squat','Leg extension','Hamstring curl','Seated leg curl','Hip thrust','Calf raise'],
+  Chest:['Bench press','Incline bench press','Dumbbell bench press','Incline dumbbell press','Crush press','Cable fly','Chest fly','Cable crossover','Pec deck','Push-up','Dip','Incline dumbbell fly','Decline bench press','Decline dumbbell press','Decline dumbbell fly'],
+  Back:['Deadlift','Barbell row','Pull-up','Chin-up','Lat pulldown','Straight arm lat pulldown','Cable row','Dumbbell row','Face pull','Good morning','Back extension','Superman'],
+  Shoulders:['Overhead press','Dumbbell shoulder press','Arnold press','Lateral raise','Front raise','Front barbell raise','Rear delt fly','Upright row','Shrug','Dumbbell shrug','Cable rear delt fly','Lying rear delt raise'],
+  Arms:['Barbell curl','Dumbbell curl','Hammer curl','Preacher curl','Reverse curl','Tricep pushdown','Tricep extension','Skull crusher','Overhead tricep extension','Close-grip bench press','Wrist curl'],
+  Legs:['Squat','Front squat','Leg press','Romanian deadlift','Lunge','Bulgarian split squat','Leg extension','Hamstring curl','Seated leg curl','Hip thrust','Calf raise','Seated calf raise','Leg press calf raise','Cable kickback','Step-up'],
   Core:['Hanging leg raise','Cable crunch','Ab wheel rollout','Russian twist','Sit-up','Crunch','Leg raise','Dead bug','In and out crunch','Leg flutters','Starfish crunch','Bicycle crunch','Toe taps','Hip dips','Plank','Side plank']
 };
 const LIBG={};for(const g of GROUPS)for(const n of LIB[g])LIBG[n.toLowerCase()]=g;
@@ -1407,6 +1407,21 @@ Cable crossover:Lower chest,Mid chest
 Pec deck:Mid chest
 Push-up:Mid chest,Triceps
 Dip:Lower chest,Triceps
+Incline dumbbell fly:Upper chest
+Decline bench press:Lower chest,Triceps
+Decline dumbbell press:Lower chest,Triceps
+Decline dumbbell fly:Lower chest
+Good morning:Lower back,Hamstrings,Glutes
+Back extension:Lower back,Glutes,Hamstrings
+Superman:Lower back,Glutes
+Dumbbell shrug:Traps
+Cable rear delt fly:Rear delts,Upper back
+Lying rear delt raise:Rear delts,Upper back
+Wrist curl:Forearms
+Seated calf raise:Calves
+Leg press calf raise:Calves
+Cable kickback:Glutes,Hamstrings
+Step-up:Quads,Glutes
 Deadlift:Lower back,Glutes,Hamstrings
 Barbell row:Upper back,Lats
 Pull-up:Lats,Upper back
@@ -1620,8 +1635,8 @@ const setsTxt=(e,u)=>e.sets.map(setTxt).join(', ')+(e.sets.some(s=>s.weight!=nul
 
 /* ---------- log screens ---------- */
 /* Exercise drawings (moves/*.svg): exact names first, then the first rule that matches, so custom names like "Incline DB press" still get one. No match shows the muscle-group photo. */
-const ARTS={'bench press':'bench-press','incline bench press':'incline-bench-press','dumbbell bench press':'dumbbell-bench-press','incline dumbbell press':'incline-dumbbell-press','crush press':'crush-press','cable fly':'cable-crossover','chest fly':'chest-fly','cable crossover':'cable-crossover','push-up':'push-up','dip':'dip','deadlift':'deadlift','barbell row':'barbell-row','pull-up':'pull-up','chin-up':'chin-up','lat pulldown':'lat-pulldown','straight arm lat pulldown':'straight-arm-pulldown','cable row':'cable-row','dumbbell row':'dumbbell-row','overhead press':'overhead-press','dumbbell shoulder press':'dumbbell-shoulder-press','arnold press':'arnold-press','lateral raise':'lateral-raise','front raise':'front-raise','front barbell raise':'front-raise','rear delt fly':'rear-delt-fly','shrug':'shrug','barbell curl':'barbell-curl','dumbbell curl':'dumbbell-curl','hammer curl':'hammer-curl','preacher curl':'preacher-curl','reverse curl':'reverse-curl','tricep pushdown':'tricep-pushdown','tricep extension':'rope-pushdown','skull crusher':'skull-crusher','overhead tricep extension':'standing-tri-ext','close-grip bench press':'close-grip-bench','squat':'squat','front squat':'front-squat','leg press':'leg-press','romanian deadlift':'romanian-deadlift','lunge':'lunge','bulgarian split squat':'split-squat','leg extension':'leg-extension','hamstring curl':'hamstring-curl','hip thrust':'hip-thrust','calf raise':'calf-raise','cable crunch':'cable-crunch','ab wheel rollout':'ab-rollout','face pull':'face-pull','hanging leg raise':'hanging-leg-raise','russian twist':'russian-twist','sit-up':'sit-up','dead bug':'dead-bug','in and out crunch':'in-and-out-crunch','leg flutters':'leg-flutters','starfish crunch':'starfish-crunch','bicycle crunch':'bicycle','toe taps':'toe-taps','hip dips':'hip-dips','plank':'plank'};
-const ARTR=[[/seated (leg|ham\w*) curl/,'seated-leg-curl'],[/(leg|ham\w*) curl/,'hamstring-curl'],[/leg ext/,'leg-extension'],[/leg press/,'leg-press'],[/split squat/,'split-squat'],[/front squat/,'front-squat'],[/^(back |barbell )?squats?$/,'squat'],[/lunge/,'lunge'],[/\brdl\b|romanian/,'romanian-deadlift'],[/^(barbell |conventional )?dead ?lifts?$/,'deadlift'],[/hip thrust|glute bridge/,'hip-thrust'],[/standing calf|calf raise/,'calf-raise'],[/pec ?deck|machine fly/,'pec-deck'],[/cable (fly|cross)/,'cable-crossover'],[/rear delt|reverse fly/,'rear-delt-fly'],[/(chest|dumbbell|db) fl(y|ies)/,'chest-fly'],[/close.?grip bench/,'close-grip-bench'],[/incline (dumbbell|db)/,'incline-dumbbell-press'],[/incline (barbell |bench )/,'incline-bench-press'],[/(dumbbell|db) bench/,'dumbbell-bench-press'],[/^(flat |barbell )bench/,'bench-press'],[/push.?ups?$/,'push-up'],[/^(chest |tricep )?dips?$/,'dip'],[/straight.?arm/,'straight-arm-pulldown'],[/pull ?down/,'lat-pulldown'],[/pull.?ups?$/,'pull-up'],[/chin.?ups?$/,'chin-up'],[/(cable|seated) row/,'cable-row'],[/(dumbbell|db|one.?arm) row/,'dumbbell-row'],[/(barbell|bent.?over) row/,'barbell-row'],[/upright row/,'upright-row'],[/arnold/,'arnold-press'],[/(dumbbell|db) shoulder/,'dumbbell-shoulder-press'],[/military|overhead press|barbell shoulder/,'overhead-press'],[/(lateral|side) raise/,'lateral-raise'],[/front (barbell |dumbbell )?raise/,'front-raise'],[/shrug/,'shrug'],[/hammer/,'hammer-curl'],[/preacher/,'preacher-curl'],[/reverse (barbell |dumbbell )?curl/,'reverse-curl'],[/(dumbbell|db) (bicep )?curl/,'dumbbell-curl'],[/(barbell|bar|bicep) curl/,'barbell-curl'],[/skull/,'skull-crusher'],[/overhead (tri|ext)/,'standing-tri-ext'],[/rope (push|press)/,'rope-pushdown'],[/(push|press) ?down/,'tricep-pushdown'],[/rollout|ab wheel/,'ab-rollout'],[/cable crunch/,'cable-crunch'],[/bicycle/,'bicycle'],[/^ins?.(and|&|n).outs?/,'in-and-out-crunch'],[/flutter/,'leg-flutters'],[/starfish/,'starfish-crunch'],[/toe taps?$/,'toe-taps'],[/side plank/,'side-plank'],[/hip dips?$/,'hip-dips'],[/^(high |forearm )?planks?$/,'plank'],[/^crunch(es)?$/,'crunch'],[/face ?pull/,'face-pull'],[/hanging (leg|knee)/,'hanging-leg-raise'],[/russian/,'russian-twist'],[/^(weighted )?sit.?ups?$/,'sit-up'],[/dead ?bug/,'dead-bug'],[/^(lying )?leg raises?$/,'leg-raise']];
+const ARTS={'incline dumbbell fly':'incline-dumbbell-fly','decline bench press':'decline-bench-press','decline dumbbell press':'decline-dumbbell-press','decline dumbbell fly':'decline-dumbbell-fly','good morning':'good-morning','back extension':'back-extension','superman':'superman','dumbbell shrug':'dumbbell-shrug','cable rear delt fly':'cable-rear-delt-fly','lying rear delt raise':'lying-rear-delt-raise','wrist curl':'wrist-curl','seated calf raise':'seated-calf-raise','leg press calf raise':'leg-press-calf-raise','cable kickback':'cable-kickback','step-up':'step-up','bench press':'bench-press','incline bench press':'incline-bench-press','dumbbell bench press':'dumbbell-bench-press','incline dumbbell press':'incline-dumbbell-press','crush press':'crush-press','cable fly':'cable-crossover','chest fly':'chest-fly','cable crossover':'cable-crossover','push-up':'push-up','dip':'dip','deadlift':'deadlift','barbell row':'barbell-row','pull-up':'pull-up','chin-up':'chin-up','lat pulldown':'lat-pulldown','straight arm lat pulldown':'straight-arm-pulldown','cable row':'cable-row','dumbbell row':'dumbbell-row','overhead press':'overhead-press','dumbbell shoulder press':'dumbbell-shoulder-press','arnold press':'arnold-press','lateral raise':'lateral-raise','front raise':'front-raise','front barbell raise':'front-raise','rear delt fly':'rear-delt-fly','shrug':'shrug','barbell curl':'barbell-curl','dumbbell curl':'dumbbell-curl','hammer curl':'hammer-curl','preacher curl':'preacher-curl','reverse curl':'reverse-curl','tricep pushdown':'tricep-pushdown','tricep extension':'rope-pushdown','skull crusher':'skull-crusher','overhead tricep extension':'standing-tri-ext','close-grip bench press':'close-grip-bench','squat':'squat','front squat':'front-squat','leg press':'leg-press','romanian deadlift':'romanian-deadlift','lunge':'lunge','bulgarian split squat':'split-squat','leg extension':'leg-extension','hamstring curl':'hamstring-curl','hip thrust':'hip-thrust','calf raise':'calf-raise','cable crunch':'cable-crunch','ab wheel rollout':'ab-rollout','face pull':'face-pull','hanging leg raise':'hanging-leg-raise','russian twist':'russian-twist','sit-up':'sit-up','dead bug':'dead-bug','in and out crunch':'in-and-out-crunch','leg flutters':'leg-flutters','starfish crunch':'starfish-crunch','bicycle crunch':'bicycle','toe taps':'toe-taps','hip dips':'hip-dips','plank':'plank'};
+const ARTR=[[/seated calf/,'seated-calf-raise'],[/press calf|calf press/,'leg-press-calf-raise'],[/decline (dumbbell |db |chest )?fl(y|ies)/,'decline-dumbbell-fly'],[/decline (dumbbell|db) (bench|press|chest)/,'decline-dumbbell-press'],[/decline (barbell |bench |chest )?(bench|press)/,'decline-bench-press'],[/incline (dumbbell |db |chest )?fl(y|ies)/,'incline-dumbbell-fly'],[/good ?mornings?$/,'good-morning'],[/back ext|hyper ?ext/,'back-extension'],[/^superm[ae]ns?$/,'superman'],[/cable (rear|reverse) (delt )?(fly|raise)/,'cable-rear-delt-fly'],[/lying rear/,'lying-rear-delt-raise'],[/(dumbbell|db) shrug/,'dumbbell-shrug'],[/(cable|glute) kick ?back/,'cable-kickback'],[/^(dumbbell |db |barbell |weighted )?step.?ups?$/,'step-up'],[/^(seated |dumbbell |db |barbell )*wrist curls?$/,'wrist-curl'],[/seated (leg|ham\w*) curl/,'seated-leg-curl'],[/(leg|ham\w*) curl/,'hamstring-curl'],[/leg ext/,'leg-extension'],[/leg press/,'leg-press'],[/split squat/,'split-squat'],[/front squat/,'front-squat'],[/^(back |barbell )?squats?$/,'squat'],[/lunge/,'lunge'],[/\brdl\b|romanian/,'romanian-deadlift'],[/^(barbell |conventional )?dead ?lifts?$/,'deadlift'],[/hip thrust|glute bridge/,'hip-thrust'],[/standing calf|calf raise/,'calf-raise'],[/pec ?deck|machine fly/,'pec-deck'],[/cable (fly|cross)/,'cable-crossover'],[/rear delt|reverse fly/,'rear-delt-fly'],[/(chest|dumbbell|db) fl(y|ies)/,'chest-fly'],[/close.?grip bench/,'close-grip-bench'],[/incline (dumbbell|db)/,'incline-dumbbell-press'],[/incline (barbell |bench )/,'incline-bench-press'],[/(dumbbell|db) bench/,'dumbbell-bench-press'],[/^(flat |barbell )bench/,'bench-press'],[/push.?ups?$/,'push-up'],[/^(chest |tricep )?dips?$/,'dip'],[/straight.?arm/,'straight-arm-pulldown'],[/pull ?down/,'lat-pulldown'],[/pull.?ups?$/,'pull-up'],[/chin.?ups?$/,'chin-up'],[/(cable|seated) row/,'cable-row'],[/(dumbbell|db|one.?arm) row/,'dumbbell-row'],[/(barbell|bent.?over) row/,'barbell-row'],[/upright row/,'upright-row'],[/arnold/,'arnold-press'],[/(dumbbell|db) shoulder/,'dumbbell-shoulder-press'],[/military|overhead press|barbell shoulder/,'overhead-press'],[/(lateral|side) raise/,'lateral-raise'],[/front (barbell |dumbbell )?raise/,'front-raise'],[/shrug/,'shrug'],[/hammer/,'hammer-curl'],[/preacher/,'preacher-curl'],[/reverse (barbell |dumbbell )?curl/,'reverse-curl'],[/(dumbbell|db) (bicep )?curl/,'dumbbell-curl'],[/(barbell|bar|bicep) curl/,'barbell-curl'],[/skull/,'skull-crusher'],[/overhead (tri|ext)/,'standing-tri-ext'],[/rope (push|press)/,'rope-pushdown'],[/(push|press) ?down/,'tricep-pushdown'],[/rollout|ab wheel/,'ab-rollout'],[/cable crunch/,'cable-crunch'],[/bicycle/,'bicycle'],[/^ins?.(and|&|n).outs?/,'in-and-out-crunch'],[/flutter/,'leg-flutters'],[/starfish/,'starfish-crunch'],[/toe taps?$/,'toe-taps'],[/side plank/,'side-plank'],[/hip dips?$/,'hip-dips'],[/^(high |forearm )?planks?$/,'plank'],[/^crunch(es)?$/,'crunch'],[/face ?pull/,'face-pull'],[/hanging (leg|knee)/,'hanging-leg-raise'],[/russian/,'russian-twist'],[/^(weighted )?sit.?ups?$/,'sit-up'],[/dead ?bug/,'dead-bug'],[/^(lying )?leg raises?$/,'leg-raise']];
 function artOf(name){const n=name.trim().toLowerCase().replace(/\s+/g,' '),f=Object.hasOwn(ARTS,n)?ARTS[n]:ARTR.find(x=>x[0].test(n))?.[1];return f?'moves/'+f+'.svg':''}
 const PPOS={Arms:'50% 80%',Legs:'45% 60%'};
 const repW=n=>/plank(?!.*\b(jack|tap|dip|up)s?\b)|\bholds?\b|wall sit|\bl.?sit\b|dead hang/i.test(n)?'Seconds':'Reps';
@@ -2021,7 +2036,7 @@ function addEx(name,g){
   show('ex');
 }
 $('#gchips').addEventListener('click',e=>{const g=e.target.closest('[data-g]')?.dataset.g;if(g){pickG=g;pickP='';renderPicker();$('#pchips').scrollLeft=0;$(`#gchips [data-g="${g}"]`).focus({preventScroll:true})}});
-$('#pchips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const x=$('#pchips').scrollLeft;pickP=b.dataset.p;renderPicker();$('#pchips').scrollLeft=x;$(`#pchips [data-p="${pickP}"]`).focus({preventScroll:true})});
+$('#pchips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const x=$('#pchips').scrollLeft;pickP=b.dataset.p;renderPicker();{const b=$('#pchips'),t=b.querySelector('[aria-pressed=true]');b.scrollLeft=Math.max(t.offsetLeft+t.offsetWidth+16-b.offsetLeft-b.clientWidth,Math.min(x,t.offsetLeft-b.offsetLeft-16))}$(`#pchips [data-p="${pickP}"]`).focus({preventScroll:true})});
 $('#gex').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)addEx(b.dataset.n,LIBG[b.dataset.n.toLowerCase()]||($('#gq').value.trim()?groupOf({name:b.dataset.n}):pickG))});
 $('#gq').addEventListener('input',renderPicker);
 $('#eqpb').addEventListener('click',()=>{eqAll=true;renderPicker()});
@@ -2242,7 +2257,7 @@ for(const q of ['#plq','#ntq','#shq','#glq','#rtq','#fmq','#skq','#mtq','#ptq','
 }
 
 /* ---------- exercise tools ---------- */
-const isBar=n=>/barbell|bench press|squat|dead ?lift|overhead press|military|skull|preacher|reverse curl|hip thrust|shrug|upright row|romanian|\brdl\b|close.?grip bench/i.test(n)&&!/dumbbell|\bdb\b|cable|machine|split squat|goblet|body ?weight/i.test(n);
+const isBar=n=>/barbell|good ?morning|bench press|squat|dead ?lift|overhead press|military|skull|preacher|reverse curl|hip thrust|shrug|upright row|romanian|\brdl\b|close.?grip bench/i.test(n)&&!/dumbbell|\bdb\b|cable|machine|split squat|goblet|body ?weight/i.test(n);
 const PLATES={lb:[45,25,10,5,2.5],kg:[25,20,15,10,5,2.5,1.25]};
 const barOf=u=>{const p=plan.prefs?.['bar'+u];return BARS[u].includes(p)?p:BARS[u][0]};
 function platesFor(total,u,bar=barOf(u)){
@@ -2816,6 +2831,21 @@ const TIPS={
 'hamstring-curl':[['Line your knees up with the hinge','Keep your hips pressed into the pad','Curl all the way in, then lower slowly'],['Lifting your hips','Letting the weight slam down']],
 'seated-leg-curl':[['Lock the thigh pad down snugly','Pull your heels under the seat','Let the weight back up slowly'],['Bouncing at the bottom','Leaning forward to cheat']],
 'hip-thrust':[['Upper back on the bench, bar across your hips with a pad','Drive through your heels until your body is flat','Tuck your chin and squeeze your glutes'],['Arching your lower back at the top','Feet too far away, which moves it to your hamstrings']],
+'incline-dumbbell-fly':[['Set the bench to a low incline, about 30 degrees','Keep a slight bend in your elbows as you open your arms','Bring the dumbbells together above your upper chest'],['Setting the bench too steep, which moves it to your shoulders','Turning it into a press']],
+'decline-bench-press':[['Hook your feet in before you take the bar','Lower the bar to the bottom of your chest','Press straight up and use a spotter if you can'],['Lowering the bar toward your neck','Unracking a heavy bar alone']],
+'decline-dumbbell-press':[['Hook your feet in and start with the dumbbells at your lower chest','Press up until your arms are straight','Lower slowly with your elbows a little tucked'],['Flaring your elbows wide','Clanging the dumbbells together at the top']],
+'decline-dumbbell-fly':[['Keep a slight bend in your elbows the whole way','Open until your chest stretches','Squeeze the dumbbells together above your lower chest'],['Going so deep it pulls on your shoulders','Bending your elbows more as you tire']],
+'good-morning':[['Start light, with the bar on your upper back','Push your hips back with a flat back and soft knees','Stop when you feel a stretch behind your legs, then stand up'],['Rounding your back','Turning it into a squat']],
+'back-extension':[['Set the pad just below your hip bones','Bend at the hips with a flat back','Come up until your body is in a straight line'],['Arching past straight at the top','Swinging up fast']],
+'superman':[['Lie face down with your arms stretched out','Lift your arms, chest and legs a few inches together','Hold for a second or two, then lower slowly'],['Jerking up as high as you can','Looking up, which strains your neck']],
+'dumbbell-shrug':[['Let the dumbbells hang at your sides','Lift your shoulders straight up toward your ears','Hold for a second, then lower all the way'],['Rolling your shoulders in circles','Bending your elbows to help']],
+'cable-rear-delt-fly':[['Bend at the hips with a flat back','Pull the handle out to the side in a wide arc','Stop level with your shoulder and lower slowly'],['Twisting your body to swing the weight','Bending your elbow, which turns it into a row']],
+'lying-rear-delt-raise':[['Lie face down on the bench with your arms hanging','Raise the dumbbells out to the sides, elbows slightly bent','Lower them slowly'],['Lifting your chest off the bench','Going too heavy and pulling with your back']],
+'wrist-curl':[['Rest your forearm on your thigh with your wrist past your knee, palm up','Let the weight roll down, then curl it up','Move only your wrist'],['Lifting your forearm off your leg','Going too heavy too soon']],
+'seated-calf-raise':[['Put the balls of your feet on the step and the pad on your thighs','Drop your heels for a stretch','Push up high and hold for a second'],['Bouncing at the bottom','Pulling with your arms']],
+'leg-press-calf-raise':[['Put only the balls of your feet on the bottom of the plate','Keep the safety stops in place and your knees almost straight','Push with your toes, then let your heels come back slowly'],['Locking your knees hard','Letting your feet slip toward the edge']],
+'cable-kickback':[['Strap the cable to your ankle and hold on for balance','Push your leg straight back','Squeeze your glutes, then return slowly'],['Arching your lower back to go higher','Swinging your leg']],
+'step-up':[['Put your whole foot on the bench or box','Push through that heel to stand up tall','Step down slowly with control'],['Pushing off with your back foot','Letting your knee cave in']],
 'calf-raise':[['Let your heels drop below the step for a stretch','Rise as high as you can','Pause for a second at the top'],['Bouncing through short reps','Bending your knees to help']],
 'hanging-leg-raise':[['Hang with your shoulders pulled down','Curl your hips up, not just your legs','Lower slowly'],['Swinging between reps','Using only your hip muscles']],
 'cable-crunch':[['Kneel and hold the rope beside your head','Curl your ribs toward your hips','Keep your hips still'],['Pulling with your arms','Sitting back on your heels']],
@@ -3238,6 +3268,21 @@ hamstring-curl hm mach -
 seated-leg-curl hm mach -
 hip-thrust gl bar+bench/db+bench -
 calf-raise cf - a
+incline-dumbbell-fly fly db+bench s
+decline-bench-press hp bar+bench sew
+decline-dumbbell-press hp db+bench sew
+decline-dumbbell-fly fly db+bench s
+good-morning hi bar bh
+back-extension ex mach b
+superman ex - b
+dumbbell-shrug tr2 db n
+cable-rear-delt-fly rd cable -
+lying-rear-delt-raise rd db+bench -
+wrist-curl wr bar/db w
+seated-calf-raise cf mach a
+leg-press-calf-raise cf mach a
+cable-kickback gk cable -
+step-up sq - hka
 hanging-leg-raise co pull sbh
 cable-crunch co cable bn
 ab-rollout co wheel sbw
@@ -3255,7 +3300,7 @@ hip-dips co - s
 plank co - s
 side-plank co - s`.split('\n').map(l=>{const[a,p,q,h]=l.split(' ');return[a,{p,q:q==='-'?[]:q.split('/').map(x=>x.split('+')),h:h==='-'?'':h}]}));
 /* what can stand in for a movement when nothing of the same kind is left, best first */
-const REL={hp:['fly'],fly:['hp'],row:['vp'],vp:['row'],op:['sd','fd','rd'],sd:['rd','fd','tr2'],fd:['sd','rd','tr2'],rd:['sd','tr2'],sq:['qu','gl','hi','hm'],qu:['sq','gl','hm'],hm:['hi','gl'],hi:['gl','hm','row'],gl:['hi','hm','sq']};
+const REL={hp:['fly'],fly:['hp'],row:['vp'],vp:['row'],op:['sd','fd','rd'],sd:['rd','fd','tr2'],fd:['sd','rd','tr2'],rd:['sd','tr2'],sq:['qu','gl','hi','hm'],qu:['sq','gl','hm'],hm:['hi','gl'],hi:['gl','hm','ex','row'],gl:['hi','hm','gk','sq'],ex:['hi'],gk:['gl','hm'],wr:['cu']};
 const lc=s=>s.trim().toLowerCase();
 function mvOf(n){const m=MV[artOf(n).replace(/^moves\/|\.svg$/g,'')];return m&&/front barbell/i.test(n)?{...m,q:[['bar']]}:m||null}
 const okEq=n=>{const m=mvOf(n);return !m||!plan.eq||!m.q.length||m.q.some(o=>o.every(k=>plan.eq.includes(k)))};
