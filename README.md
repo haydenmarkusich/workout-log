@@ -23,6 +23,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Something hurts: mark a sore spot and exercises that load it are swapped or left out until you say it's better (general guidance, not medical advice)
 - My equipment: pick what you have, and swaps, new exercises, programs and the coach stick to it
 - Notes that stick to an exercise, such as seat height or grip
+- Every muscle is split into parts, such as upper, mid and lower chest: browse exercises by part, and change which part an exercise counts for
 - Search across every exercise when adding one
 - Form tips for every exercise that has a drawing: what to do and what to watch out for
 - Hold timer for planks, wall sits and other timed holds
@@ -40,7 +41,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Strength levels for the bench press, squat, deadlift and overhead press at your body weight, based on [Strength Level](https://strengthlevel.com/strength-standards) (hidden until you turn it on)
 - Recovery map: a rough estimate of which muscles are ready to train again
 - Stuck lift alerts: when a lift hasn't moved for weeks, it offers ways to get past it
-- Weekly sets per muscle against targets you can change
+- Weekly sets per muscle against targets you can change, with a count for each part
 - Progressive overload: when you hit your rep goal at a weight, the next session suggests and pre-fills a heavier weight, a bigger jump if every set was marked easy, and a lighter one after failing below the goal twice
 - Easy weeks: after 6, 7 or 8 weeks of training in a row (8 by default) it offers a lighter week, then picks up where you left off
 - Strength goals with an optional date, a goal line on the chart, and an estimate of when you'll get there
