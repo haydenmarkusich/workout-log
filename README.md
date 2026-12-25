@@ -17,6 +17,8 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Supersets: link two exercises and logging a set jumps to the other one, resting only after both
 - Rest timer that starts when you log a set, beeps when it's over, and stays correct if the phone locks; each exercise can have its own rest time
 - Mark a set as easy, hard or failure; the marks shape the next weight suggestion
+- Typo check: log 1350 instead of 135 and it asks first, with a one-tap fix. It covers weight, reps, tested maxes and body weight
+- Pull-ups, dips and push-ups take added weight (+25) or assistance (−40), and your logged body weight counts toward weight lifted and estimated maxes
 - Plate calculator that draws what to load on each side of the bar, with warm-up sets worked out from your weight
 - Swap an exercise mid-workout when a machine is taken; sets already logged are kept
 - Short on time: pick how many minutes you have and it trims the workout, keeping the big lifts
@@ -42,8 +44,10 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Recovery map: a rough estimate of which muscles are ready to train again
 - Stuck lift alerts: when a lift hasn't moved for weeks, it offers ways to get past it
 - Weekly sets per muscle against targets you can change, with a count for each part
+- Skipped muscles: when a part you'd expect to train, such as lower chest, goes two weeks without work, it suggests an exercise and adds it to the right day in one tap
 - Progressive overload: when you hit your rep goal at a weight, the next session suggests and pre-fills a heavier weight, a bigger jump if every set was marked easy, and a lighter one after failing below the goal twice
 - Easy weeks: after 6, 7 or 8 weeks of training in a row (8 by default) it offers a lighter week, then picks up where you left off
+- Time off: mark a vacation or sick week and your streak and program wait for you, and the first workout back starts 10 to 20% lighter
 - Strength goals with an optional date, a goal line on the chart, and an estimate of when you'll get there
 - Body weight and body measurements, each with a chart
 - Live personal records: logging a set that beats your heaviest weight, best reps at a weight, or best estimated max shows "New best!" immediately
@@ -64,6 +68,7 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 - Beeps for the last three seconds and at every change; finishing marks abs as done for that workout
 
 **Everything else**
+- Choose which buttons show on the start screen; the rest sit under More options
 - Simple mode: only logging, the rest timer and history, for anyone who wants less on the screen
 - Month calendar of training days; tap an empty day to log a workout you missed
 - Share any workout as a picture, and a monthly or yearly recap too
@@ -84,10 +89,10 @@ I built it with [Claude Code](https://claude.com/claude-code) to get hands-on wi
 
 - **One main file.** `index.html` holds the HTML, CSS and plain JavaScript, `voice.mp3` holds the recorded exercise names for the abs timer, and `voice-warm.mp3` holds the ones for warm-ups and stretches. `photos/` holds the gym photos, in the public domain, from rawpixel, [WordPress Photos](https://wordpress.org/photos/photo/151654b0ae/) (shoulders) and Wikimedia Commons ([chest](https://commons.wikimedia.org/wiki/File:Bench_press,_deadlift_competition_strengthens_bonds,_muscles_(4112612).jpg), [arms](https://commons.wikimedia.org/wiki/File:BicepsFromSIte.jpg)). The legs photo is by [Nenad Stojkovic](https://www.flickr.com/photos/nenadstojkovic/48937505313), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and made black and white. `moves/` holds the animated exercise drawings: by [Everkinetic](https://github.com/everkinetic/data), [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) (some from Wikimedia Commons under 3.0), with the start and end positions combined, recolored and animated (face pull, hanging leg raise, Russian twist, sit-up, dead bug, in and out crunch, leg flutters, starfish crunch, toe taps, hip dips, plank and wrist curl are assembled from parts of several Everkinetic drawings) here. The adapted drawings are under the same license. The warm-up and stretch figures were drawn for this app. There is no framework, build step or dependency apart from Google Fonts.
 - **Storage.** It runs as a Claude artifact and saves each person's workouts, training days and maxes privately to their account through the artifact runtime's database. Opened anywhere else, it falls back to saving in the browser.
-- **Offline.** `sw.js` keeps a copy of the app for the GitHub Pages version. The page is always fetched from the network first, so updates are never held back.
+- **Offline.** `sw.js` keeps a copy of the app for the GitHub Pages version. The page is always fetched from the network first, so updates are never held back; if the connection takes more than 2.5 seconds, the saved copy opens instead and the update is ready next time.
 - **Nothing lost mid-workout.** The workout in progress is saved on every change, so a reload or a locked phone doesn't lose sets.
 - **Accurate timers.** The abs timer counts down from timestamps rather than ticking a counter, so it stays correct when the phone sleeps.
-- **Estimated one-rep max** uses the Epley formula: weight × (1 + reps / 30).
+- **Estimated one-rep max** uses the Epley formula: weight × (1 + reps / 30). For pull-ups, dips and similar moves it includes body weight and shows how much you could add.
 
 ## Running it
 

@@ -21,13 +21,14 @@ self.addEventListener('message', e => {
   }));
 });
 
-async function page(req) {
+async function page(req, e) {
   const c = await caches.open(C);
   const net = fetch(req).then(r => {
     if (r.ok) c.put('./', r.clone());
     return r;
   });
-  const slow = new Promise(ok => setTimeout(ok, 5000));
+  e.waitUntil(net.catch(() => {})); // a late answer still updates the saved copy for next time
+  const slow = new Promise(ok => setTimeout(ok, 2500));
   try {
     const r = await Promise.race([net, slow]);
     if (r) return r;
@@ -49,6 +50,6 @@ async function asset(req) {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url), mine = u.href.startsWith(self.registration.scope);
   if (r.method !== 'GET' || u.searchParams.has('check')) return;
-  if (r.mode === 'navigate') { if (mine) e.respondWith(page(r)); return; }
+  if (r.mode === 'navigate') { if (mine) e.respondWith(page(r, e)); return; }
   if (mine || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(asset(r));
 });
